@@ -93,8 +93,9 @@ In an organization session, **General** displays the organization profile. Organ
 | Organization logo | Upload a logo or enter its image URL. Use a square logo with a transparent background. |
 
 Where dataspace integration is enabled, the profile also includes **Contract Management Address**,
-**Contract Management Client ID**, and **Contract Management Scopes**. Use the connection details supplied for your
-organization's contract-management service; enter multiple scopes separated by commas.
+**Contract Management Client ID**, and **Contract Management Scopes**. They connect the organization with the
+contract management service of its data space connector. Use the connection details supplied by the operator of your
+connector; enter multiple scopes separated by commas. See the [Data Space Integration Guide](dataspace-guide.md).
 
 The **Contact information** table contains the organization's public contacts. To add one:
 
@@ -525,23 +526,46 @@ levels include No level, Baseline, Professional, and Professional+.
 
 ### Dataspace configuration
 
-When dataspace functionality is enabled, product specifications include a **Dataspace configuration** step. Use it to
-add the credentials configuration and authorization-policy information required by the service. These configuration
-entries use JSON values.
+When the marketplace is integrated with a data space, product specifications include a **Dataspace configuration**
+step, and DSP-compatible products and offers include additional settings. The
+[Data Space Integration Guide](dataspace-guide.md) explains how the data space connector uses this information and
+includes complete examples.
 
-Where DSP integration is enabled, select **DSP compatible** in **General Info** for a product using that integration.
-Complete its dataspace settings:
+**Credentials and policies.** In **Dataspace configuration**, select **Add dataspace configuration** to add the
+information that controls access to the service. Enter a name and an optional description, choose the type, paste
+its JSON value, and select **Add JSON** and **Save configuration option**:
 
-- Add at least one endpoint, with its name, URL, and description.
-- Provide the **Upstream address**, **Transfer type**, and optional **Transfer path**.
-- Complete the target specification, service configuration, credentials configuration, and policy configuration as valid JSON.
+- **Credentials configuration**: the verifiable credential and claims that the customer's users need, for example an
+  `OperatorCredential` with the `OPERATOR` role. When an order is completed, the customer organization is registered
+  as a trusted issuer of that credential.
+- **Authorization policy**: an ODRL policy that controls access to the service, registered when an order is completed.
 
-For offers based on a DSP-compatible product specification, a **Contract definition** step becomes available. Enable
-**DSP contract definition** and provide the **Access policy** and **Contract policy** JSON supplied for the service.
+Without DSP, this step is optional.
+
+![Dataspace configuration dialog with a credentials configuration](images/user/ug-23-credentials-configuration.png)
+
+**DSP-compatible products.** Where DSP integration is enabled, **General Info** includes the **DSP compatible**
+option. Select it when the service is offered through the Dataspace Protocol, so that other connectors can find it in
+your connector's catalog, negotiate a contract, and start a transfer. The **Dataspace configuration** step then
+becomes required and includes a **DSP configuration** section:
+
+- Add at least one endpoint where the service can be negotiated, with its **Name**, **Endpoint URL**, and
+  **Description**, and select **Add endpoint**.
+- Enter the **Upstream address** of the service that serves the data, and choose the **Transfer type**
+  (`HttpData-PULL` or `HttpData-PUSH`). Optionally, enter a **Transfer path** to append to the endpoint returned to
+  the consumer.
+- Complete **Target specification**, **Service configuration**, **Credentials config**, and **Policy config** with
+  valid JSON.
 
 ![DSP compatible option in General Info](images/user/ug-23-dsp-compatible.png)
 
-![Dataspace configuration step](images/user/ug-23-dsp-configuration.png)
+![Dataspace configuration step of a DSP-compatible product](images/user/ug-23-dsp-configuration.png)
+
+**Contract definition of offers.** For offers based on a DSP-compatible product specification, a **Contract
+definition** step appears after **Terms & Conditions**. Select **DSP contract definition** and provide:
+
+- **Access policy**: ODRL policy that controls who can see the offer in your connector's catalog.
+- **Contract policy**: ODRL policy that controls who can negotiate a contract for the offer.
 
 ![Contract definition step of a DSP offer](images/user/ug-23-contract-definition.png)
 

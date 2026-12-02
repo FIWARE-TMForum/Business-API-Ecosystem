@@ -125,6 +125,7 @@ repositories
 
 -   [Administrator Guide](doc/admin-guide.md)
 -   [User Guide](doc/user-guide.md)
+-   [Data Space Integration Guide](doc/dataspace-guide.md)
 -   [Plugins Guide](doc/plugins-guide.md)
 -   [Installation & Administration Guide](doc/installation-administration-guide.md)
 

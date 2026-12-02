@@ -26,6 +26,7 @@ The User Guide and Administrator Guide describe the default **BAE theme** interf
 - [Configuration Guide](configuration-guide.md): Deployment settings, environment variables, and their relationship to settings managed through Administration.
 - [Administrator Guide](admin-guide.md): The guide for marketplace administrators managing categories, business settings, features, and public content through the web interface.
 - [User Guide](user-guide.md): Profiles, purchasing, inventory, provider specifications and offers, pricing, quotes, and tenders in the web interface.
+- [Data Space Integration Guide](dataspace-guide.md): How the marketplace integrates with the FIWARE Data Space Connector, and the data space information of organizations, products, and offers.
 - [Plugins Guide](plugins-guide.md): How to develop and manage service and resource plugins, and how providers complete their information.
 
 (documentation)=
@@ -37,5 +38,6 @@ installation-administration-guide
 configuration-guide
 admin-guide
 user-guide
+dataspace-guide
 plugins-guide
 ```
