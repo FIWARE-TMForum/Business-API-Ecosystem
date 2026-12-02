@@ -9,12 +9,15 @@ with the addresses used by your environment.
 | --- | --- |
 | Logic Proxy | `config.js`, supported environment overrides, and configuration saved in MongoDB. |
 | Charging Backend | `src/settings.py`, `src/services_settings.py`, supported environment overrides, and saved email configuration. |
-| BAE Frontend | `src/environments/` at build time and the proxy's `/config` response at startup. |
+| BAE Frontend | `src/environments/` and theme definitions at build time, and the proxy's `/config` response at startup. |
 | TMF APIs | Micronaut `application.yaml` files, profiles, and environment overrides. |
 | TMF Search Engine | Service environment variables and the settings described in its own configuration guide. |
 
 Marketplace administrators manage selected runtime settings through the web interface, as described in the
-[Administrator Guide](admin-guide.md). Saved settings take precedence over the corresponding deployment defaults.
+[Administrator Guide](admin-guide.md). For those settings, the deployment configuration only provides an **initial
+default**: once a value is saved through Administration, the saved value is used and later changes to the environment
+variable or configuration file have no effect. See [Settings managed through Administration](#settings-managed-through-administration).
+In the tables of this guide, these variables are marked as *Default; managed in Administration*.
 
 Restart the affected service after changing its deployment files or environment variables. Rebuild the frontend after
 changing its build-time environment; reload the browser after changing runtime settings.
@@ -22,44 +25,49 @@ changing its build-time environment; reload the browser after changing runtime s
 (settings-managed-through-administration)=
 ## Settings managed through Administration
 
-The current frontend provides the following configuration screens. Use the [Administrator Guide](admin-guide.md) for
-the field descriptions and save procedures. The environment variables below provide Logic Proxy deployment defaults;
-saved settings from the corresponding screen take precedence for those values.
+Some settings can be changed at runtime in **Administration**, as described in the [Administrator Guide](admin-guide.md).
+The deployment configuration of these settings is only a default. The saved values are stored in MongoDB, survive
+restarts, and take precedence over the deployment configuration:
 
-| Administration screen | Settings | Related environment defaults |
+| Administration screen | Deployment default | How the saved value takes precedence |
 | --- | --- | --- |
-| Search | Search engine URL | `BAE_LP_SEARCH_URL` |
-| Analytics | Analytics URL and availability | `BAE_LP_ANALYTICS_URL`, `BAE_LP_ANALYTICS_ENABLED` |
-| Analytics | Business Insights Non-LEAR dashboard ID | `BAE_LP_ANALYTICS_DASHBOARD_BUSINESS_INSIGHTS_NON_LEAR` |
-| Analytics | Business Insights LEAR dashboard ID | `BAE_LP_ANALYTICS_DASHBOARD_BUSINESS_INSIGHTS_LEAR` |
-| Analytics | Usage Monitor dashboard ID | `BAE_LP_ANALYTICS_DASHBOARD_USAGE_MONITOR` |
-| Analytics | Guest-token path | `BAE_LP_ANALYTICS_SUPERSET_GUEST_TOKEN_PATH` |
-| Features | Quotes | `BAE_LP_QUOTE_ENABLED` |
-| Features | Purchases | `BAE_LP_PURCHASE_ENABLED` |
-| Features | Tendering | `BAE_LP_TENDERING_ENABLED` |
-| Features | Data space | `BAE_LP_DATASPACE_ENABLED` |
-| Features | DSP | `BAE_LP_DSP_ENABLED` |
-| Features | Catalog management | `BAE_LP_CATALOG_MANAGEMENT_ENABLED` |
-| Features | Launch validation | `BAE_LP_LAUNCH_VALIDATION_ENABLED` |
-| Features | Tender dev actions | `BAE_LP_TENDER_DEV_BUTTON_ENABLED` |
+| Features | `BAE_LP_*_ENABLED` variables and `config.js`, see the table below. | Each switch is stored separately once saved. Saving the **Features** screen stores all of them, so after the first save the environment variables no longer change any feature. |
+| Search | `BAE_LP_SEARCH_URL` (file default `http://host.docker.internal:8000`). **Use query keyword** has no deployment setting and defaults to off. | Once the screen is saved, the saved URL and keyword format replace the default. Saving an empty URL disables the search integration, regardless of the environment. |
+| Analytics | `BAE_LP_ANALYTICS_ENABLED`, `BAE_LP_ANALYTICS_URL`, `BAE_LP_ANALYTICS_DASHBOARD_BUSINESS_INSIGHTS_NON_LEAR`, `BAE_LP_ANALYTICS_DASHBOARD_BUSINESS_INSIGHTS_LEAR`, `BAE_LP_ANALYTICS_DASHBOARD_USAGE_MONITOR`, and `BAE_LP_ANALYTICS_SUPERSET_GUEST_TOKEN_PATH`. | Once saved, the whole analytics configuration comes from the saved values; none of these variables is used any more. |
+| Search & filters | None. The default is the `catalogFirstLevel` mode without additional filters. | Only configurable through Administration. |
+| Default catalog | None. | Only configurable through Administration; the proxy stores the catalog ID. |
+| Email | Charging Backend `BAE_CB_EMAIL_*` and `BAE_CB_NOTIFICATION_RECIPIENT_EMAIL*` variables, see [Email notifications](#email-notifications). | The variables are copied to the database the first time the email configuration is used, and are ignored afterwards. |
 
-Use **Administration → Search** to save **Use query keyword**, and **Search & filters** to save the category and filter
-configuration. Saving the default catalog also stores its ID. The Logic Proxy persists these values in MongoDB and
-reloads them for runtime configuration. Update saved values through their Administration screens; they persist across
-proxy restarts.
+The feature switches and their deployment defaults are:
 
-The **Email** screen submits SMTP settings and contact-request destination addresses to the Charging Backend. Its UI
-procedure is described under [Email](admin-guide.md#email); the deployment email variables remain documented below.
+| Feature | Configuration key | Environment variable | Default |
+| --- | --- | --- | --- |
+| Quotes | `quotesEnabled` | `BAE_LP_QUOTE_ENABLED` | `true` |
+| Purchases | `purchaseEnabled` | `BAE_LP_PURCHASE_ENABLED` | `true` |
+| Tendering | `tenderingEnabled` | `BAE_LP_TENDERING_ENABLED` | `true` |
+| Data space | `dataSpaceEnabled` | `BAE_LP_DATASPACE_ENABLED` | `true` |
+| DSP | `dspEnabled` | `BAE_LP_DSP_ENABLED` | `false` |
+| Catalog management | `catalogManagementEnabled` | `BAE_LP_CATALOG_MANAGEMENT_ENABLED` | `true` |
+| Launch validation | `launchValidationEnabled` | `BAE_LP_LAUNCH_VALIDATION_ENABLED` | `false` |
+| Tender dev actions | `tenderDevButtonsOpenCloseEnabled` | `BAE_LP_TENDER_DEV_BUTTON_ENABLED` | `false` |
+
+The values are `true` or `false`. A variable that is not set keeps the default of the table, or the value set in
+`config.js`.
+
+There is no reset action in Administration. To return a setting to deployment control, delete the saved document
+from the proxy's MongoDB `config` collection (documents with `id` `feature-flags`, `search`, or `analytics`), or the
+saved email configuration from the Charging Backend database, and restart the service.
 
 Database connections, API endpoints, authentication providers, role mappings, service credentials, and other settings
-without an Administration control remain deployment configuration. In particular, enabling a feature in the interface
-does not configure its supporting service connection or credentials.
+without an Administration control remain deployment configuration. Enabling a feature in the interface does not
+configure its supporting service connection or credentials.
 
 ### Search engine integration
 
 The Logic Proxy integrates with [TMF Search Engine](https://github.com/SEAMWARE/tmf-search-engine), which indexes TMF
-resources in Elasticsearch and provides product-offering and catalog searches. Set `BAE_LP_SEARCH_URL` to its base URL,
-or save the URL through **Administration → Search**. With this service, leave **Use query keyword** switched off so the
+resources in Elasticsearch and provides product-offering and catalog searches. Save its base URL through
+**Administration → Search**. `BAE_LP_SEARCH_URL` is only the *default; managed in Administration*: it is used until the
+Search screen is saved for the first time. With this service, leave **Use query keyword** switched off so the
 proxy sends keywords through `/api/SearchProduct/<keyword>` and `/api/SearchCatalog/<keyword>`.
 
 Coordinate the marketplace's **Search & filters** settings with the following variables in the search engine deployment:
@@ -214,13 +222,24 @@ export BAE_CB_BILLING_ENGINE=local
 
 | Management command | Scheduled times |
 | --- | --- |
+| `accounting_scheduler` | 00:00 daily. |
 | `billing_scheduler` | 22:00, 01:00, and 05:00 daily. |
 | `payment_scheduler` | 23:00 and 06:00 daily. |
 | `retry_pending_terminations` | 03:00 daily. |
 
-Times follow the cron service's timezone. The billing scheduler creates bills for completed billing periods; the payment
-scheduler processes bills awaiting payment. The termination job retries pending product terminations. With the `dome`
-billing mode, the supplied `CRONJOBS` list contains the termination job.
+Times follow the cron service's timezone. The accounting scheduler collects usage from plugins with pull accounting (see
+the [Plugins Guide](plugins-guide.md#usage-accounting)); it returns immediately when no such plugin is installed. The
+billing scheduler creates bills for completed billing periods; the payment scheduler processes bills awaiting payment.
+The termination job retries pending product terminations. With the `dome` billing mode, the supplied `CRONJOBS` list
+contains the termination job only.
+
+When the automatic payment of a recurring bill fails, the payment scheduler keeps retrying it during a grace period.
+If the bill is still unpaid when the period ends, the product is terminated and the bill is closed.
+
+| Environment variable | Purpose | Default |
+| --- | --- | --- |
+| `BAE_CB_PAYMENT_RECOVERY_GRACE_HOURS` | Hours since the first failed payment attempt before the product is terminated. Use a positive value shorter than the billing cycle of the subscriptions. | `72` |
+| `BAE_CB_WEBHOOK_DEDUP_WINDOW` | Seconds a processed CustomerBill notification is remembered to ignore duplicate deliveries. The TM Forum API sends one notification per registered listener; a duplicate received after the window is processed again. | `3600` |
 
 For a source installation, register the selected schedule from `src/` and run a cron service:
 
@@ -262,17 +281,35 @@ The PayPal client's `MODE` constant in `src/wstore/charging_engine/payment_clien
 `live`. Its supplied value is `sandbox`. Stripe test integrations can additionally use `BAE_CB_STRIPE_TEST_API_BASE`
 to direct requests to a test API endpoint.
 
+(email-notifications)=
 ### Email notifications
 
-Configure SMTP and the four Contact us destination addresses through [Administration → Email](admin-guide.md#email).
-The notification sender reads the saved `EmailConfig` record from MongoDB and uses SMTP with STARTTLS and authentication.
-Enter the SMTP password when saving that configuration.
+The SMTP connection and the Contact us destination addresses are managed in
+[Administration → Email](admin-guide.md#admin-email). The Charging Backend stores them in its database, and the
+notification sender uses SMTP with STARTTLS and authentication.
 
-For payout and reporting integrations, `WSTOREMAIL` supplies the sender identity included in their request headers.
-Set this value with `BAE_CB_EMAIL` or in `src/settings.py`.
+The following variables are *defaults; managed in Administration*. The first time the email configuration is used (when
+a notification is sent or the Email screen is opened), the Charging Backend copies them to the database. From then on,
+the saved configuration is used and these variables are ignored; change the values in Administration instead.
 
-For marketplace notification delivery, complete the SMTP configuration in Administration and check delivery to the
-configured support recipients.
+| Environment variable | Email screen field | File default |
+| --- | --- | --- |
+| `BAE_CB_EMAIL_SMTP_SERVER` | SMTP Server | `wstore_smtp_server` |
+| `BAE_CB_EMAIL_SMTP_PORT` | SMTP Port | `587` |
+| `BAE_CB_EMAIL` | Source email | `wstore@email.com` |
+| `BAE_CB_EMAIL_USER` | Email User | `email_user` |
+| `BAE_CB_EMAIL_PASS` | Email Password | `wstore_email_passwd` |
+| `BAE_CB_NOTIFICATION_RECIPIENT_EMAIL_GENERAL` | General inquiries destination email | Empty |
+| `BAE_CB_NOTIFICATION_RECIPIENT_EMAIL_TECHNICAL` | Technical support destination email | Empty |
+| `BAE_CB_NOTIFICATION_RECIPIENT_EMAIL_ONBOARDING` | Onboarding support destination email | Empty |
+| `BAE_CB_NOTIFICATION_RECIPIENT_EMAIL_LEGAL` | Legal support destination email | Empty |
+| `BAE_CB_NOTIFICATION_RECIPIENT_EMAIL` | Fallback for any destination above that is not set | Empty |
+
+The file defaults of the SMTP settings are placeholders. Unless the variables are set before the first use, the
+placeholders are saved and must be replaced in **Administration → Email**.
+
+`BAE_CB_EMAIL` is also sent as the sender identity (`X-Email` header) in the requests of the payout and reporting
+integrations; that use always follows the variable.
 
 ### Charging periods and currencies
 
@@ -299,6 +336,9 @@ Currencies are `(code, name)` pairs, for example `('EUR', 'Euro')`. The supplied
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Credentials for S3 asset storage. |
 | `BUCKET_NAME` | S3 bucket used for assets. |
 | `ACL_ENABLED` | Enables the configured S3 object ACL behavior with the value `True`. |
+| `BAE_CB_PLUGIN_EXPANDED_MAX_BYTES` | Maximum total size of the extracted files of a plugin package. Default: `104857600` (100 MiB). |
+| `BAE_CB_PLUGIN_ARCHIVE_MAX_ENTRIES` | Maximum number of entries in a plugin package. Default: `1000`. |
+| `LOGLEVEL` | Log level of the Gunicorn server started by the Docker image, such as `debug`, `info`, or `warning`. Default: `info`. |
 
 The frontend has its own upload-size setting, `MAX_FILE_SIZE`. Configure both limits for the files the deployment accepts.
 
@@ -330,7 +370,8 @@ export BAE_LP_EXTERNAL_PORTAL=https://marketplace.example.org
 `config.proxyPrefix`, `config.portalPrefix`, `config.logInPath`, and `config.logOutPath` are configured in `config.js`.
 The supplied prefixes are empty, and the login/logout paths are `/login` and `/logOut`.
 
-Set `config.sessionSecret` in `config.js` to the session secret for the deployment.
+Set `config.sessionSecret` in `config.js` to the session secret for the deployment; the supplied value is a
+development placeholder.
 
 For native HTTPS, set `BAE_LP_HTTPS_ENABLED=true` and provide the TLS files:
 
@@ -426,6 +467,16 @@ export BAE_LP_ENDPOINT_CATALOG_SECURED=false
 | `invoicing` | `invoicing` | `INVOICING` |
 | `search` | `search-bck` | `SEARCH` |
 
+Most entries point to the TMF APIs. The others are:
+
+| `config.endpoints` key | Target |
+| --- | --- |
+| `charging` | The Charging Backend. |
+| `rss` | The revenue sharing models API of the Charging Backend. The proxy sends `/rss` requests to this host and port, rewriting the path to `/charging`, so set the group to the Charging Backend's host and port. It is not related to the former Revenue Sharing Service component, which is no longer used. |
+| `revenue` | The external revenue engine that provides the revenue sharing dashboards shown in **Profile → Revenue sharing**. |
+| `quote` | The Quote Management service. |
+| `search` | The TMF Search Engine backend, used for organization searches. |
+
 Each group supports `_PATH`, `_HOST`, `_PORT`, and `_SECURED`. Backend hostnames and ports must be reachable from the
 proxy process. Configure Charging Backend service URLs to reach the corresponding services from its own process.
 
@@ -465,6 +516,16 @@ Without an explicit contact-notification URL, the proxy constructs the target fr
 
 `BAE_LP_REVENUE_MODEL` sets the default operator revenue percentage, `BAE_LP_TAX_RATE` sets the tax percentage, and
 `BAE_LP_USAGE_CHART` supplies the usage-chart URL. Percentage values are numbers from `0` to `100`.
+
+### Outgoing connections
+
+| Setting | Purpose |
+| --- | --- |
+| `HTTPS_PROXY` | Outbound HTTP proxy used for the requests to the verifiable-credential verifier. |
+| TLS verification | The proxy sets `NODE_TLS_REJECT_UNAUTHORIZED=0` at startup, so it does not verify the TLS certificates of the backend services and integrations it calls. Protect the internal network between the proxy and these services accordingly. |
+
+`BAE_LP_INDEX_URL` and `BAE_LP_INDEX_API_VERSION` configure a legacy Elasticsearch connection. The current proxy stores
+its data in MongoDB and does not use them.
 
 ## Identity Management
 
@@ -572,74 +633,238 @@ Enable VC login with `BAE_LP_SIOP_ENABLED=true`. The proxy uses the `vc` provide
 
 ## Configuring the frontend
 
-The [BAE Frontend](https://github.com/Ficodes/BAE-Frontend) is configured at build time through the files in
-`src/environments/`, and at startup through the Logic Proxy's `/config` response.
+The [BAE Frontend](https://github.com/Ficodes/BAE-Frontend) is not deployed on its own. Its compiled application is
+served by the Logic Proxy from the `portal/bae-frontend` directory, so the frontend and the proxy share the same public
+origin. The frontend is configured in two ways:
+
+- At build time, through the files in `src/environments/` and the theme definitions compiled into the bundle.
+- At startup, through the Logic Proxy's `/config` response.
 
 | File | Build configuration |
 | --- | --- |
 | `src/environments/environment.ts` | Base environment file imported by the application. |
-| `src/environments/environment.development.ts` | Replacement used for the development configuration. |
-| `src/environments/environment.production.ts` | Replacement used for the production configuration. |
+| `src/environments/environment.development.ts` | Replacement used by the development configuration. |
+| `src/environments/environment.production.ts` | Replacement used by the production configuration, which is the default of `npm run build`. |
 
-Set `BASE_URL` in the selected environment file to the browser-accessible Logic Proxy base URL. An empty production
-`BASE_URL` uses the frontend's own origin, so configure the ingress to forward backend routes to the proxy when serving
-both at one public address. A separate frontend origin can use a full proxy URL.
+`BASE_URL` is the Logic Proxy base URL used by the browser. The production file leaves it empty, so the frontend calls
+the proxy on its own origin, which is the case when it is served by the proxy.
 
 The frontend loads `/config` during initialization and applies the returned role mappings, default catalog ID, feature
 switches, search filters, analytics settings, portal links, tracking settings, and theme name. Configure these values
-through the proxy or Administration. After changing a build-time environment file, rebuild the frontend; after changing
-runtime settings, reload the browser.
+through the proxy or Administration, and reload the browser after changing them. Changes to the environment files or to
+the themes require building the frontend and the Logic Proxy image again.
 
 `MAX_FILE_SIZE` in the frontend environment controls accepted upload sizes in bytes. The supplied value is `3145728`
-(3 MiB). Align it with the Charging Backend's `BAE_CB_MAX_UPLOAD_SIZE` and the upload limits of the deployment's proxy.
+(3 MiB). Align it with the Charging Backend's `BAE_CB_MAX_UPLOAD_SIZE` and the upload limits of the deployment's ingress.
 
-### Frontend themes
+### Building the Logic Proxy image with the frontend
 
-Select the frontend theme through `BAE_LP_THEME` on the Logic Proxy. The name is returned as `theme` by `/config` and is
-matched case-insensitively against the frontend's `AVAILABLE_THEMES` list in `src/app/themes/index.ts`.
-The supplied themes are `BAE` and `DOME`; `BAE` is marked as the frontend's default.
+To deploy a frontend build, for example with a new theme or a modified environment file, package it in a Logic Proxy
+image:
 
-To add or customize a theme:
+1. Build the frontend:
 
-1. Define its `ThemeConfig` in `src/app/themes/`, including its name, assets, navigation, and component options.
-2. Register it in `AVAILABLE_THEMES` in `src/app/themes/index.ts`.
-3. Add its styles and assets, and its translated labels under `src/assets/i18n/themes/` as required.
-4. Build and deploy the frontend, then select its theme name through `BAE_LP_THEME`.
+   ```bash
+   npm install
+   npm run build
+   ```
 
-See the frontend repository's [theming documentation](https://github.com/Ficodes/BAE-Frontend#application-theming-system)
-for the theme structure and available customization options.
+   The compiled application is generated in `dist/bae-frontend`.
+
+2. Replace the `portal/bae-frontend` directory of the Logic Proxy with the build:
+
+   ```bash
+   git clone https://github.com/FIWARE-TMForum/business-ecosystem-logic-proxy.git
+   rm -rf business-ecosystem-logic-proxy/portal/bae-frontend
+   cp -r dist/bae-frontend business-ecosystem-logic-proxy/portal/bae-frontend
+   ```
+
+3. Build the Logic Proxy image from the root of its repository:
+
+   ```bash
+   cd business-ecosystem-logic-proxy
+   docker build -f docker/Dockerfile -t <registry>/biz-ecosystem-logic-proxy:<tag> .
+   docker push <registry>/biz-ecosystem-logic-proxy:<tag>
+   ```
+
+(frontend-themes)=
+### Themes
+
+The frontend includes a theming system to adapt the marketplace's appearance, branding, and navigation. Each theme
+defines:
+
+- **Visual styles**: colors and other CSS properties.
+- **Assets**: logos, background images, and other graphics.
+- **Navigation**: links in the header and footer.
+- **Component behavior**: options such as the sections shown in the home page.
+- **Text and labels**: theme-specific translations.
+
+The supplied themes are `BAE`, the default green theme, and `DOME`. Themes are compiled into the frontend bundle; the
+theme used is selected at runtime.
+
+(selecting-the-theme)=
+#### Selecting the theme
+
+Set `BAE_LP_THEME` in the Logic Proxy to the theme name. The proxy returns it as `theme` in `/config`, and the frontend
+applies the registered theme whose `name` matches it, ignoring case. If no theme matches, or the variable is not set,
+the default theme is applied.
+
+When `BAE_LP_THEME` is set and the proxy container runs its static collection step (`COLLECT=True`, the default), the
+proxy also expects a `themes/<theme-name>` directory, used by the legacy portal, and exits if it is missing. Mount a
+directory, which can be empty, at that path, or set `COLLECT=False`:
+
+```yaml
+proxy:
+  image: <registry>/biz-ecosystem-logic-proxy:<tag>
+  volumes:
+    - ./proxy-themes/galaxy:/opt/business-ecosystem-logic-proxy/themes/galaxy
+  environment:
+    - BAE_LP_THEME=galaxy
+```
+
+#### Creating a theme
+
+The theme system is based on the frontend's `ThemeService`. At startup, it loads the theme selected by the proxy, adds a
+`theme-<name>` CSS class to the `<body>` element, and exposes the theme configuration to the components. To add a theme,
+for example one called *Galaxy*:
+
+1. Create a SCSS file in `src/app/themes/`, such as `galaxy.theme.scss`, that overrides the color variables for the
+   `body.theme-galaxy` selector. Colors are given as RGB components:
+
+   ```scss
+   body.theme-galaxy {
+     --theme-primary-50: 138 43 226;
+     --theme-primary-100: 75 0 130;
+     --theme-secondary-50: 230 230 250;
+     --theme-secondary-100: 44 0 76;
+   }
+   ```
+
+2. Create the theme configuration, such as `src/app/themes/galaxy.theme.ts`. Its `name` must match the CSS class, and
+   it defines the assets, the header and footer links, and the component options. Link labels are translation keys:
+
+   ```ts
+   import { NavLink, ThemeConfig } from '../theme.interfaces';
+
+   const galaxyHeaderLinks: NavLink[] = [
+     { label: 'HEADER._home', url: '/', isRouterLink: true },
+     {
+       label: 'HEADER._starmaps',
+       id: 'starmapsDropdown',
+       children: [
+         { label: 'HEADER._browse_maps', url: '/search', isRouterLink: true },
+         { label: 'HEADER._about_maps', url: '/about-starmaps', isRouterLink: true }
+       ]
+     }
+   ];
+
+   export const GALAXY_THEME_CONFIG: ThemeConfig = {
+     name: 'Galaxy',
+     displayName: 'Galaxy Interstellar Marketplace',
+     assets: {
+       logoUrl: 'assets/themes/galaxy/galaxy-logo.svg',
+       jumboBgUrl: 'assets/themes/galaxy/stars-background.png',
+       cardDefaultBgUrl: 'assets/themes/galaxy/nebula-background.png'
+     },
+     links: {
+       headerLinks: galaxyHeaderLinks
+     },
+     dashboard: {
+       showFeaturedOfferings: true,
+       showPlatformBenefits: false
+     }
+   };
+   ```
+
+3. Register the theme:
+   - import the SCSS file in `src/styles.css`, after the supplied themes;
+   - import the configuration in `src/app/themes/index.ts` and add it to the `AVAILABLE_THEMES` array.
+4. Add the theme assets under `src/assets/themes/galaxy/`.
+5. Add the translations of the new labels in `src/assets/i18n/themes/`, with one file per language, such as
+   `en-galaxy.json` and `es-galaxy.json`.
+6. [Build the Logic Proxy image](#building-the-logic-proxy-image-with-the-frontend) with the new frontend, and set
+   `BAE_LP_THEME=galaxy`.
+
+Components access the theme configuration through the `currentTheme$` observable of `ThemeService`. See the
+[frontend repository](https://github.com/Ficodes/BAE-Frontend#application-theming-system) for details.
 
 ## Configuring the TMF APIs
 
 The API implementation is [FIWARE TMForum API](https://github.com/FIWARE/tmforum-api). Its single repository contains
 Micronaut services backed by an NGSI-LD broker, with individual API modules and an all-in-one application.
-Use the release matching the `apis` version in the stack definition; the current stack selects `1.15.1`.
-The repository contains the [OpenAPI specifications](https://github.com/FIWARE/tmforum-api/tree/main/api/tm-forum)
+The marketplace uses the **2.x** releases (2.2.1 at the time of writing). They are built on Micronaut 5 and Java 25;
+the published images include their own Java runtime. Use the release matching the `apis` version in the stack
+definition. The repository contains the [OpenAPI specifications](https://github.com/FIWARE/tmforum-api/tree/main/api/tm-forum)
 and module-specific extensions alongside the implementation.
 
-Configure each deployed module through its `src/main/resources/application.yaml`, environment-specific
-configuration, or an external configuration file. The [installation instructions](installation-administration-guide.md#installation)
+Configure each deployed module through its `src/main/resources/application.yaml`, an external configuration file, or
+environment variables. Micronaut maps each property to an environment variable in upper case with `_` as separator;
+for example, `general.serverHost` is `GENERAL_SERVER_HOST`. The [installation instructions](installation-administration-guide.md#installation)
 cover building and starting the services.
 
-The following properties are shared by the API modules:
+### General settings
 
-| Property | Environment equivalent | Purpose |
-| --- | --- | --- |
-| `micronaut.server.port` | `MICRONAUT_SERVER_PORT` | HTTP listening port. |
-| `micronaut.http.services.ngsi.url` | `MICRONAUT_HTTP_SERVICES_NGSI_URL` | NGSI-LD broker base URL. |
-| `micronaut.http.services.ngsi.path` | `MICRONAUT_HTTP_SERVICES_NGSI_PATH` | Broker API path, supplied as `ngsi-ld/v1`. |
-| `general.contextUrl` | `GENERAL_CONTEXT_URL` | JSON-LD context URL used by the API. |
-| `general.serverHost` | `GENERAL_SERVER_HOST` | Reachable API origin used for subscription callbacks. |
-| `general.basepath` | `GENERAL_BASEPATH` | Base path used by individually deployed modules. |
-| `general.tenant` | `GENERAL_TENANT` | Optional NGSI-LD tenant. |
+| Property | Environment variable | Default | Purpose |
+| --- | --- | --- | --- |
+| `micronaut.server.port` | `MICRONAUT_SERVER_PORT` | `8632` | HTTP listening port. |
+| `micronaut.http.services.ngsi.url` | `MICRONAUT_HTTP_SERVICES_NGSI_URL` | `http://localhost:1026` | NGSI-LD broker base URL. |
+| `micronaut.http.services.ngsi.path` | `MICRONAUT_HTTP_SERVICES_NGSI_PATH` | `ngsi-ld/v1` | Broker API path. |
+| `micronaut.http.services.ngsi.read-timeout` | `MICRONAUT_HTTP_SERVICES_NGSI_READ_TIMEOUT` | `30s` | Timeout of the requests to the broker. Always include the unit, such as `30s` or `2m`; a value without unit, such as `30`, silently disables the timeout. |
+| `general.contextUrl` | `GENERAL_CONTEXT_URL` | NGSI-LD core context | JSON-LD context URL used by the API. |
+| `general.serverHost` | `GENERAL_SERVER_HOST` | `http://localhost:8632` | Origin of the API reachable by the broker, used for subscription callbacks. Its host is also treated as local when validating references. |
+| `general.basepath` | `GENERAL_BASEPATH` | `/` | Base path of an individually deployed module. |
+| `general.tenant` | `GENERAL_TENANT` | None | Optional NGSI-LD tenant. |
+| `apiExtension.enabled` | `API_EXTENSION_ENABLED` | Required | Customer billing extension. See [Customer billing extensions](#customer-billing-extensions). |
+| `logger.levels.ROOT` | `LOGGER_LEVELS_ROOT` | `WARN` | Log level. |
+| `endpoints.health.enabled`, `micronaut.metrics.enabled` | `ENDPOINTS_HEALTH_ENABLED`, `MICRONAUT_METRICS_ENABLED` | `true` | Health and Prometheus metrics endpoints. |
 
 Micronaut loads additional configuration files through `MICRONAUT_CONFIG_FILES` and selects profiles through
-`MICRONAUT_ENVIRONMENTS`. For example, `in-memory,orion-ld` loads the local-cache configuration and the Orion-LD profile. The supplied
-`orion-ld` and `scorpio` profiles configure the query syntax for their respective brokers. See the
-[Micronaut configuration documentation](https://docs.micronaut.io/4.10.x/guide/#propertySource) for property binding and
-configuration-file precedence.
+`MICRONAUT_ENVIRONMENTS`. See the [Micronaut configuration documentation](https://docs.micronaut.io/latest/guide/#propertySource)
+for property binding and configuration-file precedence.
 
-For example, an individually deployed Product Catalog API can use:
+### Broker profiles
+
+Select the profile of the NGSI-LD broker, together with a cache profile, in `MICRONAUT_ENVIRONMENTS`:
+
+| Profile | Purpose |
+| --- | --- |
+| `scorpio` | Query syntax of Scorpio. It also enables `general.replaceOnUpdate`, which Scorpio 6 requires to update list attributes correctly. For Scorpio versions earlier than 6.0.0, set `GENERAL_REPLACE_ON_UPDATE=false`. |
+| `orion-ld` | Query syntax of Orion-LD. |
+| `in-memory` | Local caches of entities and subscriptions in each instance. |
+| `redis` | Caches in Redis, shared by several instances. Set its address with `REDIS_URI`. |
+
+The query syntax used with the broker can be adjusted with these properties:
+
+| Property | Environment variable | Purpose |
+| --- | --- | --- |
+| `general.ngsildOrQueryValue` | `GENERAL_NGSILD_OR_QUERY_VALUE` | Separator for alternative values of an attribute in broker queries. |
+| `general.ngsildOrQueryKey` | `GENERAL_NGSILD_OR_QUERY_KEY` | Separator for alternative attributes in broker queries. |
+| `general.encloseQuery` | `GENERAL_ENCLOSE_QUERY` | Encloses the alternatives in brackets. |
+| `general.includeAttributeInList` | `GENERAL_INCLUDE_ATTRIBUTE_IN_LIST` | Repeats the attribute name for each alternative value of a query, instead of listing only the values. |
+| `general.replaceOnUpdate` | `GENERAL_REPLACE_ON_UPDATE` | Replaces each updated attribute as a whole, instead of appending it. |
+| `general.countHeader` | `GENERAL_COUNT_HEADER` | Broker header with the total number of results, used for pagination. Default: `NGSILD-Results-Count`. |
+
+The marketplace's integration tests run the all-in-one API with Scorpio 6 and the following configuration:
+
+```yaml
+services:
+  tmf:
+    image: quay.io/fiware/tmforum-all-in-one:2.2.1
+    environment:
+      MICRONAUT_SERVER_PORT: 8632
+      MICRONAUT_ENVIRONMENTS: scorpio,in-memory
+      MICRONAUT_HTTP_SERVICES_NGSI_URL: http://scorpio:9090
+      MICRONAUT_HTTP_SERVICES_NGSI_PATH: ngsi-ld/v1
+      MICRONAUT_HTTP_SERVICES_NGSI_READ_TIMEOUT: 30s
+      GENERAL_SERVER_HOST: http://tmf:8632
+      GENERAL_NGSILD_OR_QUERY_VALUE: "|"
+      GENERAL_NGSILD_OR_QUERY_KEY: "|"
+      GENERAL_INCLUDE_ATTRIBUTE_IN_LIST: "true"
+      GENERAL_ENCLOSE_QUERY: "true"
+      API_EXTENSION_ENABLED: "true"
+```
+
+For an individually deployed module, set the base path as well. For example, a Product Catalog API with Orion-LD:
 
 ```yaml
 micronaut:
@@ -650,13 +875,16 @@ micronaut:
       ngsi:
         url: http://orion-ld:1026
         path: ngsi-ld/v1
+        read-timeout: 30s
 general:
   contextUrl: https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld
   serverHost: http://product-catalog:8632
   basepath: /tmf-api/productCatalogManagement/v4
 ```
 
-The all-in-one application defines an explicit base path for each API. Common integration paths are:
+### API base paths
+
+The all-in-one application defines an explicit base path for each API. The paths used by the marketplace are:
 
 | API | All-in-one base path |
 | --- | --- |
@@ -675,12 +903,57 @@ The all-in-one application defines an explicit base path for each API. Common in
 | Quote | `/tmf-api/quote/v4` |
 | Document Management | `/tmf-api/documentManagement/v4` |
 
-For an individually deployed module, the supplied `api.<module>.basepath` reads `general.basepath`, defaulting to `/`.
-Use the actual configured path when setting the proxy's endpoint `_PATH` and the Charging Backend's service URL.
-For all-in-one deployments, use the API-specific paths in the table.
+The all-in-one application also includes the Agreement, Party Role, Resource Function Activation, Resource Ordering,
+Service Ordering, and Software Management APIs. For an individually deployed module, `api.<module>.basepath` reads
+`general.basepath`, defaulting to `/`. Use the configured paths in the proxy's endpoint `_PATH` settings and the
+Charging Backend's service URLs.
 
 The API's subscription callback origin, broker URL, and configured JSON-LD context must be reachable from the components
 that use them. Configure the broker's own persistence in the broker deployment.
+
+### References to other deployments
+
+The APIs validate that the entities referenced in a request exist. In a federated deployment, where entities
+reference those of another TM Forum deployment, list the trusted hosts so that their references are accepted:
+
+| Property | Environment variable | Default | Purpose |
+| --- | --- | --- | --- |
+| `references.external-hosts` | `REFERENCES_EXTERNAL_HOSTS` | Empty | Comma-separated host names, without scheme or port, whose references are accepted without validation. With an empty list, every reference is validated locally. |
+| `references.local-hosts` | `REFERENCES_LOCAL_HOSTS` | Empty | Other host names of this deployment, such as its public host behind an ingress. They are always treated as local. |
+| `mapping.strictRelationships` | `MAPPING_STRICT_RELATIONSHIPS` | `false` | When `true`, reading an entity that references a missing entity fails. With `false`, the reference is returned with its ID only. |
+
+Reference IDs must be absolute URIs; other IDs are rejected with HTTP 400.
+
+### Extension schemas
+
+Entities extended with `@schemaLocation`, such as the marketplace's related-party, price-component, and data space
+extensions, are validated against the referenced JSON Schema, which must be reachable from the API. Downloaded schemas
+are cached:
+
+| Property | Default | Purpose |
+| --- | --- | --- |
+| `general.schema-cache.enabled` | `true` | Enables the cache. |
+| `general.schema-cache.time-to-live` | `30m` | Time before a schema is downloaded again. `0s` disables the cache. |
+| `general.schema-cache.max-size` | `100` | Maximum number of cached schemas. |
+
+### API browser
+
+The `quay.io/fiware/tmforum-ui` image provides an optional read-only web browser of the all-in-one APIs. Run it next to
+the API with `TMF_ENDPOINT` set to the API address, for example `http://tmf:8632`; it listens on port `8080`. Do not
+expose it publicly, since it shows all the entities stored in the APIs.
+
+### Upgrading from 1.x releases
+
+Entities stored by the 1.x releases are read without migration. When upgrading:
+
+- Review the configuration overrides: the broker timeout key is `micronaut.http.services.ngsi.read-timeout` and needs
+  a unit; `micronaut.http.services.read-timeout` is not used; the date serialization key is now
+  `jackson.date-time-features.write-dates-as-timestamps`.
+- With Scorpio 6, use the `scorpio` profile, which enables `replaceOnUpdate`.
+- A `POST` with an empty list no longer stores the attribute, so the entity is returned without it.
+- Running the JARs outside the images requires Java 25.
+
+See the [release notes](https://github.com/FIWARE/tmforum-api/tree/main/release-notes) of the repository for details.
 
 ### Customer billing extensions
 
@@ -712,60 +985,12 @@ in the module or all-in-one configuration:
 Document attachments and Charging Backend assets have their own storage configuration. Align the attachment size with
 the frontend and ingress limits for document-upload workflows.
 
-## Configuring Themes
-
-For the Angular frontend, use [Frontend themes](#frontend-themes). Its theme definitions are part of the frontend build.
-
-For deployments serving the Logic Proxy's bundled portal, set `config.theme` or `BAE_LP_THEME` to a directory under the
-proxy's `themes/`. The bundled portal's collection command merges the theme with its default static resources:
-
-```bash
-node collect_static.js
-```
-
-The proxy Docker entrypoint also supports `BAE_LP_THEME_URL` for fetching a portal theme and `COLLECT=True` for collecting
-portal resources at startup.
-
-## Configuring the RSS
-
-Deployments using the separate [Revenue Sharing Service](https://github.com/FIWARE-TMForum/business-ecosystem-rss)
-configure its MySQL connection and role mappings through `/etc/default/rss/database.properties` and
-`/etc/default/rss/oauth.properties`, or the following environment overrides:
-
-| File property | Environment variable |
-| --- | --- |
-| `database.url` | `BAE_RSS_DATABASE_URL` |
-| `database.username` | `BAE_RSS_DATABASE_USERNAME` |
-| `database.password` | `BAE_RSS_DATABASE_PASSWORD` |
-| `database.driverClassName` | `BAE_RSS_DATABASE_DRIVERCLASSNAME` |
-| `config.grantedRole` | `BAE_RSS_OAUTH_CONFIG_GRANTEDROLE` |
-| `config.sellerRole` | `BAE_RSS_OAUTH_CONFIG_SELLERROLE` |
-| `config.aggregatorRole` | `BAE_RSS_OAUTH_CONFIG_AGGREGATORROLE` |
-
-For example:
-
-```bash
-export BAE_RSS_DATABASE_URL=jdbc:mysql://mysql:3306/RSS
-export BAE_RSS_DATABASE_USERNAME=rss
-export BAE_RSS_DATABASE_PASSWORD='<database-password>'
-export BAE_RSS_DATABASE_DRIVERCLASSNAME=com.mysql.jdbc.Driver
-export BAE_RSS_OAUTH_CONFIG_GRANTEDROLE=admin
-export BAE_RSS_OAUTH_CONFIG_SELLERROLE=Seller
-export BAE_RSS_OAUTH_CONFIG_AGGREGATORROLE=Aggregator
-```
-
-Set the proxy's `RSS` endpoint group to the RSS service used by the deployment. The Charging Backend also exposes its
-own RSS routes; select the service URL appropriate to the deployed integration.
-
 ## Enabling Production
 
-Build the frontend with its production configuration:
+Deploy a Logic Proxy image that includes the frontend built with its production configuration, which is the default of
+`npm run build`; see [Building the Logic Proxy image with the frontend](#building-the-logic-proxy-image-with-the-frontend).
+Route the public marketplace address to the Logic Proxy, which serves both the frontend and the APIs.
 
-```bash
-npm run build -- --configuration production
-```
-
-Serve the generated files through the frontend web server and configure the ingress routes to reach the Logic Proxy.
 Use a production startup command for the proxy that sets the environment immediately before starting the server:
 
 ```bash

@@ -18,7 +18,6 @@ the functionality. In this regard the following images have been defined:
 - `quay.io/fiware/tmforum-all-in-one`: Includes the TM Forum APIs in one service. Individual API images use the name `quay.io/fiware/tmforum-<module>`, such as `quay.io/fiware/tmforum-product-catalog`. Select the tag corresponding to the stack's `apis` version.
 - `fiware/biz-ecosystem-charging-backend`: This image includes the Charging Backend component and can be found in [Docker Hub](https://hub.docker.com/r/fiware/biz-ecosystem-charging-backend/)
 - `fiware/biz-ecosystem-logic-proxy`: This image includes the Logic Proxy component and can be found in [Docker Hub](https://hub.docker.com/r/fiware/biz-ecosystem-logic-proxy/)
-- `fiware/biz-ecosystem-rss`: Optional separate Revenue Sharing Component, available in [Docker Hub](https://hub.docker.com/r/fiware/biz-ecosystem-rss/).
 
 ### TM Forum API deployment with Docker Compose
 
@@ -30,13 +29,14 @@ on an existing Docker network named `bae`:
 ```yaml
 services:
   tmf:
-    image: quay.io/fiware/tmforum-all-in-one:1.15.1
+    image: quay.io/fiware/tmforum-all-in-one:2.2.1
     ports:
       - "8632:8632"
     environment:
       MICRONAUT_ENVIRONMENTS: in-memory,orion-ld
       MICRONAUT_HTTP_SERVICES_NGSI_URL: http://orion-ld:1026
       MICRONAUT_HTTP_SERVICES_NGSI_PATH: ngsi-ld/v1
+      MICRONAUT_HTTP_SERVICES_NGSI_READ_TIMEOUT: 30s
       GENERAL_SERVER_HOST: http://tmf:8632
       API_EXTENSION_ENABLED: "true"
     networks:
@@ -49,7 +49,9 @@ networks:
 
 The broker and marketplace backend services must join the same network. `GENERAL_SERVER_HOST` is the API origin
 reachable by the broker for subscription callbacks. Set the broker URL and profile to match the deployed broker.
-The `in-memory` profile configures the application's local caches.
+The `in-memory` profile configures the application's local caches. For Scorpio, use the `scorpio` profile instead of
+`orion-ld`; see [Broker profiles](configuration-guide.md#broker-profiles) for the example used by the marketplace's
+integration tests.
 `API_EXTENSION_ENABLED=true` enables the customer-billing extension used to create and update applied billing rates.
 
 Configure the Logic Proxy endpoint hosts, ports, and paths, and the Charging Backend service URLs to use this API service.
@@ -69,7 +71,7 @@ Stop the deployment with:
 docker compose down
 ```
 
-Deploy the frontend, Logic Proxy, Charging Backend, their MongoDB services, and the identity provider alongside the
+Deploy the Logic Proxy, which includes the frontend, the Charging Backend, their MongoDB services, and the identity provider alongside the
 API services. Use the [Configuration Guide](configuration-guide.md) for their connection settings and the
 [Administrator Guide](admin-guide.md) for settings managed through the interface.
 
@@ -78,13 +80,11 @@ API services. Use the [Configuration Guide](configuration-guide.md) for their co
 The different images used as part of the Business API Ecosystem provide several volumes. Following
 it is described the different options available in each image.
 
-When using the Logic Proxy's bundled portal, its theme and generated static directories are:
-
-- `/opt/business-ecosystem-logic-proxy/themes`: This volume includes the different themes that can be used to customize the portal
-- `/opt/business-ecosystem-logic-proxy/static`: This volume includes the static files ready to be rendered including the selected theme and js files
-
-The bundled portal's static-file collection is controlled by `COLLECT` (`True` by default). For production startup
-and the separate Angular frontend, see [Enabling Production](configuration-guide.md#enabling-production).
+The Logic Proxy image includes the frontend, which it serves from `portal/bae-frontend`. To deploy a different frontend
+build or theme, build a new proxy image as described in
+[Building the Logic Proxy image with the frontend](configuration-guide.md#building-the-logic-proxy-image-with-the-frontend).
+The `/opt/business-ecosystem-logic-proxy/themes` directory is only used by the legacy portal; see
+[Selecting the theme](configuration-guide.md#selecting-the-theme) for its relation with `BAE_LP_THEME`.
 
 Mount persistent storage for the following Charging Backend directories:
 
@@ -109,17 +109,9 @@ the different components that made up the Business API Ecosystem.
 
 #### TM Forum API requirements
 
-- JDK 17 for the stack's API release (`1.15.1`).
-- Maven for building from source.
+- JDK 25 and Maven 3.9 for building the 2.x API releases from source. The published images include their Java
+  runtime, and the built JARs need Java 25 to run.
 - An NGSI-LD broker, such as Orion-LD or Scorpio, with its required database.
-
-#### Optional RSS requirements
-
-The separate Revenue Sharing Service has its own runtime and database:
-
-- Java 8
-- Glassfish 4.1
-- MySQL 5.7
 
 #### Charging Backend requirements
 
@@ -140,16 +132,16 @@ Follow that project's deployment instructions for its Elasticsearch dependency a
 #### Installing TM Forum APIs
 
 Clone the [FIWARE TM Forum API repository](https://github.com/FIWARE/tmforum-api) and select the release specified
-by the stack's `apis` entry. For the current stack:
+by the stack's `apis` entry, for example `2.2.1`:
 
 ```bash
 git clone https://github.com/FIWARE/tmforum-api.git
 cd tmforum-api
-git checkout 1.15.1
-mvn clean install -Pbuild-only
+git checkout 2.2.1
+mvn clean install -DskipTests -DskipITs -Dk3s.skip=true
 ```
 
-The `build-only` profile builds the artifacts without starting the project's Kubernetes integration-test environment.
+The `-Dk3s.skip=true` option skips the Kubernetes environment the project starts for its integration tests.
 Each API module produces a JAR with runtime dependencies in its `target/lib/` directory. The `all-in-one` module
 provides all APIs in one application. Keep the JAR and its `lib/` directory together when installing the artifacts.
 
@@ -160,62 +152,6 @@ Use those paths in the Logic Proxy and Charging Backend configuration.
 
 The repository's [OpenAPI specifications](https://github.com/FIWARE/tmforum-api/tree/main/api/tm-forum) describe
 the API resources and schemas. Select the same release when consulting the specifications.
-
-#### Installing the RSS
-
-The optional separate RSS sources can be found in [GitHub](https://github.com/FIWARE-TMForum/business-ecosystem-rss).
-
-The first step for installing the RSS component is downloading it and moving to the correct release:
-
-```bash
-$ git clone https://github.com/FIWARE-TMForum/business-ecosystem-rss.git
-$ cd business-ecosystem-rss
-$ git checkout v8.0.0
-```
-
-Then, the next step is copying `database.properties` and `oauth.properties` files to their default location at `/etc/default/rss`:
-
-```bash
-$ sudo mkdir /etc/default/rss
-$ sudo chown <your_user>:<your_user> /etc/default/rss
-$ cp properties/database.properties /etc/default/rss/database.properties
-$ cp properties/oauth.properties /etc/default/rss/oauth.properties
-```
-
-> **Note:** You have to include your user when changing the `rss` directory owner.
-
-Once the properties files have been copied, they should be edited in order to provide the correct configuration params.
-
-`database.properties`:
-
-```
-database.url=jdbc:mysql://localhost:3306/RSS
-database.username=root
-database.password=root
-database.driverClassName=com.mysql.jdbc.Driver
-```
-
-`oauth.properties`:
-
-```
-config.grantedRole=Provider
-config.sellerRole=Seller
-config.aggregatorRole=aggregator
-```
-
-> **Note:** The different params included in the configuration file are explained in detail in the Configuration section.
-
-Once the properties files have been edited, the next step is compiling the sources with Maven:
-
-```bash
-$ mvn install
-```
-
-Finally, the last step is deploying the generated war file in Glassfish:
-
-```bash
-$ asadmin deploy --contextroot DSRevenueSharing --name DSRevenueSharing fiware-rss/target/DSRevenueSharing.war
-```
 
 #### Installing the Charging Backend
 
@@ -297,6 +233,7 @@ Start the NGSI-LD broker and its database first. From the API repository, start 
 export MICRONAUT_ENVIRONMENTS=in-memory,orion-ld
 export MICRONAUT_HTTP_SERVICES_NGSI_URL=http://localhost:1026
 export MICRONAUT_HTTP_SERVICES_NGSI_PATH=ngsi-ld/v1
+export MICRONAUT_HTTP_SERVICES_NGSI_READ_TIMEOUT=30s
 export GENERAL_SERVER_HOST=http://localhost:8632
 export API_EXTENSION_ENABLED=true
 java -jar all-in-one/target/all-in-one-0.1.jar
@@ -308,14 +245,6 @@ release; use the generated filename when building a different release.
 
 For individual API services, start each module's JAR with its own port, callback origin, and base path.
 Use the [Configuration Guide](configuration-guide.md#configuring-the-tmf-apis) to align these values with the marketplace.
-
-#### Running the optional RSS
-
-For deployments using the separate RSS, start its Glassfish domain:
-
-```bash
-asadmin start-domain
-```
 
 #### Running the Charging Backend
 
