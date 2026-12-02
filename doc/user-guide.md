@@ -1,0 +1,956 @@
+# User Guide
+
+This guide explains how to use the Business API Ecosystem marketplace with its default **BAE theme** to discover services,
+purchase and manage products, and publish offers as a provider. Instructions and screenshots use the BAE
+interface and its English labels. The screenshots show sample organizations and offers, such as the provider
+*Atlas Cloud Services* and the customer *Northwind Logistics*.
+
+Access to workspaces and actions depends on your permissions and the features enabled by the marketplace operator.
+
+(admin)=
+(manage-categories)=
+(manage-idps)=
+Marketplace administration is covered in the separate [Administrator Guide](admin-guide.md).
+
+| Task | Where to go |
+| --- | --- |
+| Update personal or organization information | User menu → **Profile** → **General**. |
+| Maintain billing details | **Profile** → **Billing addresses**. |
+| Discover services | **Browse** → **Services**. |
+| Browse provider catalogues | **Browse** → **Providers catalogues**. |
+| Complete a purchase | Cart icon or user menu → **My shopping cart**. |
+| Review purchases, sales, and invoices | User menu → **Product Orders**. |
+| Manage acquired products and subscriptions | User menu → **My inventory**. |
+| Publish specifications and product offers | User menu → **My Offerings**. |
+| Negotiate a tailored offer | User menu → **Quotes**. |
+| Invite providers to respond to a request | User menu → **Tenders**. |
+| View marketplace reports | User menu → **Analytics**. |
+
+## Getting started
+
+You can browse public offers and provider pages before signing in. Select **Login** to authenticate using the method
+provided by your marketplace. Follow the identity provider's instructions or, for credential-based login, complete the
+wallet verification shown in the redirected page or QR-code window.
+
+After login, the header shows the initials of the active account. Open this menu to access your profile, orders,
+inventory, and other workspaces. The initial session represents your organization. Check the organization shown in the
+menu before creating offers, submitting requests, or ordering products: those operations use the active session.
+
+On small screens, open the main menu to access the navigation and account options. Use the appearance selector to
+choose **Light**, **Dark**, or **System** as the display mode.
+
+![User menu of an organization session](images/user/ug-01-user-menu.png)
+
+## Using Organizations
+
+An organization has its own profile, billing addresses, specifications, offers, orders, and inventory. Work in the
+organization session when acting on its behalf. Your permissions within that organization determine the actions available.
+
+To change session when **Change session** is available:
+
+1. Open the user menu in the header.
+2. Select **Change session**.
+3. Choose the organization to represent, or choose your own username to use your personal session.
+4. Check the name in the user menu before continuing.
+
+The profile and workspace lists reload for the selected session. Choose the session before preparing an order or editing
+a specification or offer.
+
+Marketplace administrators access Administration through their personal session. First switch to your own username,
+then reopen the user menu and select **Administration**. The [Administrator Guide](admin-guide.md) explains that workflow.
+
+![Change session menu listing an organization and the personal username](images/user/ug-02-change-session.png)
+
+## Profile Configuration
+
+Open the user menu and select **Profile**. The **General** section displays the profile of the active person or organization.
+The profile workspace also provides **Billing addresses**, **Revenue sharing**, **Payment dashboard**, and **VC Issuer**.
+
+### Personal information
+
+In a personal session, **General** displays account information and an editable personal profile. The user ID, email,
+and access token come from the authenticated account.
+
+Fill in **Name** and **Lastname**, which are required, and optionally provide:
+
+- Treatment, gender, marital status, and nationality.
+- Birth date, city of birth, and country of birth.
+
+Select **Update** to save the profile.
+
+![Personal profile with account information and editable fields](images/user/ug-03-personal-profile.png)
+
+### Organization information and contacts
+
+In an organization session, **General** displays the organization profile. Organization administrators can edit it.
+
+| Field | Information to provide |
+| --- | --- |
+| Name | Organization name; required. |
+| Website | Organization website. |
+| Country | Select the organization's country; required. |
+| Description | Public organization description, with Markdown formatting and a preview. |
+| Organization logo | Upload a logo or enter its image URL. Use a square logo with a transparent background. |
+
+Where dataspace integration is enabled, the profile also includes **Contract Management Address**,
+**Contract Management Client ID**, and **Contract Management Scopes**. They connect the organization with the
+contract management service of its data space connector. Use the connection details supplied by the operator of your
+connector; enter multiple scopes separated by commas. See the [Data Space Integration Guide](dataspace-guide.md).
+
+The **Contact information** table contains the organization's public contacts. To add one:
+
+1. Under **Add a new contact medium**, choose **Email**, **Postal Address**, or **Phone Number**.
+2. Enter a **Title** identifying the contact, such as “Sales” or “Technical support.”
+3. Supply the email address, postal address, or phone number. For a phone, select the country prefix.
+4. Select **Save** to add the contact to the table.
+5. Select **Update** to save the organization profile, including the contact changes.
+
+Use the row actions to edit or remove a contact, then save the profile with **Update**. Organization details and contacts
+are used on public provider pages and when preparing compliance requests.
+
+![Organization profile general information](images/user/ug-04-org-profile.png)
+
+![Organization contact information table and contact medium form](images/user/ug-04-org-contacts.png)
+
+### Billing addresses
+
+Open **Profile** → **Billing addresses** to maintain the addresses used at checkout. Organization administrators maintain
+the addresses of their organization.
+
+To create an address, complete **Add billing address**:
+
+| Field | Required information |
+| --- | --- |
+| Title | A name that helps you recognize the address. |
+| Country | Select a country. |
+| City | City or town. |
+| State / Province | State, province, or region. |
+| ZIP / Postal Code | Postal code. |
+| Street Address | Street and building details. |
+| Email | Billing contact's email address. |
+| Phone number | Billing contact's number, with the country prefix selected separately. |
+
+You can also choose a **Phone Type**, such as Office or Mobile. Select **Add billing address** to save.
+To edit an existing entry, use its edit action, change the fields, and select **Update billing address**.
+
+These addresses are also available in checkout and when submitting subscription changes.
+
+![Billing address list](images/user/ug-05-billing-addresses.png)
+
+![Add billing address form](images/user/ug-05-billing-address-form.png)
+
+### Revenue sharing and external account services
+
+Select **Profile** → **Revenue sharing** to view the provider's revenue-sharing information. The report presents the
+sections, values, and links supplied for the active account.
+
+**Payment dashboard** opens the connected payment provider's portal. Use it to manage the payment services associated
+with your account. **VC Issuer** opens the configured credential issuer for credential-related tasks.
+
+![Provider revenue sharing information](images/user/ug-06-revenue-sharing.png)
+
+## Customer
+
+### List Available Offerings
+
+Open **Browse** → **Services** to discover offers. From **Home**, you can also select **Browse services**, enter keywords
+in the home page's search box, or select **View Services** on a category card to open its offers.
+
+On the results page:
+
+1. Select a category from the heading's dropdown, or choose **All Categories**.
+2. Enter keywords in the search box and select **Search**, where keyword search is available.
+3. Use the filter buttons above the results to select relevant values. Available filters and their labels are defined by
+   the marketplace; examples include delivery model, compliance level, sector, and procurement type.
+4. Narrow the category selection using the **Filters** sidebar or **Categories** panel.
+5. Use **Clear all** to reset filters, and the grid/list controls to change the presentation.
+6. Select **Load more** to display further results, then open an offer to review it.
+
+The selected values are reflected in the filter controls. Filters can support multiple values, depending on their setup.
+
+Open **Browse** → **Providers catalogues** to browse published catalogues. Use the search box to find a catalogue,
+choose grid or list view, and open a catalogue card. Its page shows the provider's description, country, support contacts,
+and the catalogue's services. Use **Browse services**, the category selector, and the service filters to explore its offers.
+
+![Service search results with category selector and grid/list controls](images/user/ug-07-search.png)
+
+![Providers catalogues list](images/user/ug-08-catalogues.png)
+
+![Provider catalogue page with support contacts](images/user/ug-08-catalogue-page.png)
+
+### Offering details
+
+Open an offer to review its overview and provider. The details page groups information into three tabs:
+
+| Tab | Information available |
+| --- | --- |
+| Overview | Product description, how it works, key features, business benefits, use cases, FAQs, and product attachments. |
+| Pricing | Available price plans, configuration options, and usage metrics. |
+| Compliance | Certification level, compliance evidence, terms and conditions, downloadable terms documents, and SLA information where provided. |
+
+The page also identifies the offer version, last update, product, and owner. Use **Read more** or **Read all** where shown
+to expand longer descriptions, and select attachment actions to open supporting documents.
+
+Sign in to acquire an offer. **Add to cart** opens the configuration and pricing drawer. For tailored offers, use
+**Create quote** to send the provider your requirements; see [Quotes](#quotes).
+
+![Offer details Overview tab](images/user/ug-09-offer-overview.png)
+
+![Offer details Pricing tab](images/user/ug-09-offer-pricing.png)
+
+![Offer details Compliance tab](images/user/ug-09-offer-compliance.png)
+
+### Create Order
+
+First select the organization or personal session that will make the purchase and ensure it has a billing address.
+
+To add an offer to the cart:
+
+1. Open the offer and select **Add to cart**.
+2. Choose a price plan. A free offer is identified as free.
+3. Set the configuration options shown for the plan. Depending on the option, select a value, use a range control, or
+   turn a Boolean switch on or off. Optional options can be enabled or disabled.
+4. For a plan with a configuration profile, review the predefined values.
+5. Where usage metrics are shown, enter sample usage values to simulate the price. These values provide an estimate;
+   charges for usage depend on the service usage actually recorded.
+6. Review the displayed charges and accept the terms and conditions when the acceptance checkbox is shown.
+7. Select **Add to cart**. You can use **Undo** in the confirmation message to remove the item just added.
+
+A plan can include several charges, such as a one-time setup charge and a recurring subscription. Review each component
+and its charging period.
+
+![Purchase drawer with price plan and configuration options](images/user/ug-10-purchase-drawer.png)
+
+![Terms acceptance and calculated charges in the purchase drawer](images/user/ug-10-purchase-drawer-terms.png)
+
+![Shopping cart](images/user/ug-10-cart.png)
+
+Open the header's cart icon to review the cart, or choose **My shopping cart** from the user menu to open checkout.
+Remove any unwanted items before submitting the order.
+
+At checkout:
+
+1. Review the **Contact Person** details for the session.
+2. Select a **Billing Address**. Use **Add** to create another address; the form is displayed directly if none exists.
+3. Optionally enter an **Order Note** for the provider.
+4. Review **Your Order**, including the selected offers and charges.
+5. Select **Checkout**.
+6. Complete the payment-provider flow if the marketplace redirects you for payment, then return to the marketplace.
+
+The subsequent fulfillment follows the procurement mode set by the provider. Track the request in **Product Orders**
+and the acquired products in **My inventory**.
+
+![Checkout with contact, billing address, order note and order summary](images/user/ug-11-checkout.png)
+
+### Manage Requested Orders
+
+Open **Product Orders** from the user menu and select **Product Orders** → **As Customer**.
+
+Use **Filter by action** to select acquisition (**Add**), configuration change (**Modify**), or termination (**Delete**)
+orders. Use **Filter by status** to narrow the list to Acknowledged, In Progress, Partial, Completed, Failed, Pending,
+or Cancelled orders.
+
+Each row identifies the order, state, billing address, and date. Open its details action to see the full order ID,
+customer and billing information, and individual items. Item details include the selected price plan, action, and state.
+An order can contain items at different stages; review the item states as well as the overall order state.
+
+Use the notes action to open **Order Notes**. Read the conversation, type a message, and select **Send** to add it to
+the order. Notes include their author and date.
+
+![Customer product orders list with filters](images/user/ug-12-orders-customer.png)
+
+![Order details dialog](images/user/ug-12-order-details.png)
+
+### Invoices
+
+Open **Product Orders** → **Invoices** → **As Customer**. The list shows the invoice date, number, tax-inclusive amount,
+and state.
+
+Use the download action to retrieve an invoice. Open its details to inspect **Applied Billing Rates**, including the
+charge name, description, type, amount, related product, and covered period where present.
+
+![Customer invoices list](images/user/ug-13-invoices.png)
+
+![Applied billing rates of an invoice](images/user/ug-13-invoice-details.png)
+
+### Manage Acquired Products
+
+Open **My inventory** from the user menu. The workspace contains **Products**, **Services**, and **Resources**.
+
+In **Products**, filter by Created, Active, Suspended, or Terminated to find an acquisition, and use the grid/list
+controls to change the presentation. Open the product name to review it: the **Overview** tab shows its description,
+start date, billing account, and selected price plan; **Pricing** shows the plan and configuration; and
+**Services & resources** lists the service and resource instances associated with the product.
+
+For an active product, use **Modify characteristics** to request a change:
+
+1. Open the product card's **Modify characteristics** action.
+2. Review the current configuration and choose the new price plan and option values in the drawer.
+3. Accept the terms and conditions, and select **Modify Characteristics**.
+4. Select the billing address for the change and choose **Confirm changes**.
+5. Complete payment if requested, then follow the **Modify** order in **Product Orders**.
+
+To end an active subscription, select **Unsubscribe**, confirm the subscription, and complete the billing-address
+selection shown for the termination request. Track the resulting **Delete** order in **Product Orders**.
+
+In **Services** and **Resources**, filter the records by their available states and open a record's ID to inspect its
+description and characteristics. These records describe the service or resource instances associated with acquisitions.
+
+![Product inventory with status tabs and product actions](images/user/ug-14-inventory.png)
+
+![Acquired product details](images/user/ug-14-product-details.png)
+
+![Unsubscribe confirmation](images/user/ug-14-unsubscribe-confirmation.png)
+
+![Modify characteristics drawer](images/user/ug-15-modify-characteristics.png)
+
+![Billing address selection to confirm the change](images/user/ug-15-billing-confirmation.png)
+
+## Seller
+
+### Seller workspace
+
+Open the user menu and select **My Offerings**. This workspace is available to accounts with provider permissions in
+the active session.
+
+The sidebar separates the objects used to build and sell a service:
+
+| Section | Purpose |
+| --- | --- |
+| Product offers | Define how customers acquire a product, including categories, terms, prices, and procurement. |
+| Specifications → Products | Describe the product, its presentation, configurable options, supporting specifications, and compliance evidence. |
+| Specifications → Services | Define service specifications that can be linked to a product. |
+| Specifications → Resources | Define resource specifications that can be linked to a product. |
+| Pay per use metrics | Define the measurements available for usage-based pricing. |
+| Catalogues | Manage your catalogues when catalogue management is enabled. |
+
+The sidebar shows counts for each type. Lists provide status tabs, row actions, last-update information, and **Load more**
+when further records are available.
+
+A typical publication workflow is:
+
+1. Prepare and validate service and resource specifications if the product needs them.
+2. Define and validate pay per use metrics if the offer will use usage-based pricing.
+3. Create a product specification and validate it for use in offers.
+4. Create a product offer, select its product specification, and complete its commercial details.
+5. Preview the result and publish the offer from **Product offers**.
+
+Specification validation makes a specification available for use in the marketplace's forms. Compliance verification
+submits evidence for assessment. Offer publication makes the commercial offer available to customers.
+
+![My offerings workspace with product offers](images/user/ug-16-workspace.png)
+
+![Product specifications list](images/user/ug-16-product-specs.png)
+
+### Manage Catalogs
+
+When **Catalogues** is available in the sidebar, create a catalogue before selecting it in a product offer:
+
+1. Open **Catalogues** and select **Add new catalogue**.
+2. Enter a **Name**, up to 100 characters, and an optional Markdown **Description**.
+3. Select **Next step** and review the summary.
+4. Select **Create catalogue**.
+5. Use the catalogue's actions menu to **Publish** it when ready.
+
+Use **Edit** to update the name and description, review the summary, and select **Update catalogue**. Publication is
+managed through the list actions: **Publish**, **Unpublish**, and **Delete**, according to the catalogue's current state.
+Unpublish a published catalogue before deleting it.
+
+When the marketplace uses automatic catalogue assignment, the offering workflow assigns your provider catalogue.
+
+![Catalogue list with the actions menu](images/user/ug-17-catalogues.png)
+
+![Catalogue summary before creation](images/user/ug-17-catalogue-summary.png)
+
+### Service and resource specifications
+
+Open **My Offerings** → **Services** or **Resources** and use the add-new-specification button.
+
+1. In **General Info**, provide a **Name**, up to 100 characters, and an optional **Description**.
+2. If the marketplace has service or resource plugins installed, choose a **Service type** or **Resource type**, or
+   keep **No service type** / **No resource type**. See [Service and resource types](#service-and-resource-types).
+3. Select **Save and continue**. If you selected a type, complete the **Service details** or **Resource details** step
+   and select **Save and continue** again.
+4. In **Configuration options**, add any configurable parameters using the
+   [configuration-option editor](#configuration-options).
+5. Complete the form and choose **Save as draft** or **Validate service specification** / **Validate resource specification**.
+
+Drafts let you return to the work later. Validated service and resource specifications can be selected in a product
+specification. Use the list's **Draft**, **Validated**, and **Deleted** tabs and its **Edit**, **Validate**, and **Delete**
+actions to manage them.
+
+![Service specification General Info](images/user/ug-18-service-spec-general.png)
+
+![Save as draft or validate dialog for a service specification](images/user/ug-18-service-spec-save-dialog.png)
+
+(service-and-resource-types)=
+#### Service and resource types
+
+Marketplace administrators can install plugins that define types of services and resources, such as a managed API or
+a dataset. When at least one plugin of the corresponding kind is installed, the specification form changes:
+
+- **General Info** shows a **Service type** or **Resource type** list with the installed types. The default option,
+  **No service type** or **No resource type**, creates an ordinary specification with the steps described above.
+  Types shown as *unavailable* cannot be selected yet.
+- When you select a type, a new **Service details** or **Resource details** step appears between **General Info** and
+  **Configuration options**. It shows the name of the selected type and the information that the type requires.
+
+![General Info step with the Managed API Access service type selected](images/user/ug-18-service-type.png)
+
+In the details step:
+
+- Fields marked with a red asterisk are required. **Save and continue** stays disabled until they are completed.
+- Fields can be text boxes, multiline text, lists of options, or checkboxes. Some fields have a default value or an
+  example of the expected format.
+- Some types require a file. In that case, the step starts with a **Service file** or **Resource file** field that lists
+  the accepted file types. The file is uploaded when you save the specification.
+
+![Service details step of the Managed API Access type](images/user/ug-18-service-details.png)
+
+![Resource details step of the Dataset Package type, with the required file and its accepted types](images/user/ug-18-resource-details.png)
+
+When you save, the marketplace checks the information against the selected type, which can also apply its own rules.
+If it is not valid, the specification is not saved and an error message explains the problem.
+
+The values you enter are stored in the specification and are kept by the services and resources that customers
+purchase. In **My Inventory**, their details page shows them in a **Plugin information** tab.
+
+When you edit a specification, you can change its type or set it back to **No service type** / **No resource type**.
+This replaces the information of the previous type; the configuration options are kept.
+
+Developers and administrators can find how types are defined and installed in the [Plugins Guide](plugins-guide.md).
+
+### Manage Product Specifications
+
+Open **My Offerings** → **Products** and select **Add new product specification**. The editor contains the following
+steps; use **Save and continue** to advance and **Back** to return.
+
+| Step | Fields and actions |
+| --- | --- |
+| General Info | Required product name and product image; optional supporting attachments. |
+| Product details | Required product description and How it works; optional key features, business benefits, and use cases. |
+| Configuration options | Optional configurable parameters that can be used in pricing and acquisition. |
+| Dataspace configuration | Connection and policy information when dataspace functionality is enabled. |
+| Service specifications | Optional links to validated service specifications. |
+| Resource specification | Optional links to validated resource specifications. |
+| FAQs | Optional product questions and answers. |
+| Compliance profile | Self-attestation and supporting compliance documents. |
+
+**General Info.** Enter a name of up to 100 characters and upload a product image. The image selector accepts SVG, PNG,
+JPG, and GIF, with a displayed limit of 3 MB. You can replace or remove the selected image. Add optional PDF or Word
+attachments with the supporting-document selector; its displayed limit is also 3 MB per file.
+
+**Product details.** Complete **Product description** and **How it works**, using the Markdown editor and preview. Each
+editor displays a 2,000-character limit. These texts appear in the public offer's Overview tab.
+
+Use **Add key feature**, **Add business benefits**, and **Add use cases** to describe the product in more detail. Each
+entry has a name and description; a key feature also has an icon. Save the entry, then use its row menu to edit or delete
+it. These entries appear as distinct sections of the public product page.
+
+**Linked specifications.** Search for validated service and resource specifications, select the ones used by the product,
+and remove selected entries with their remove controls.
+
+**FAQs.** Select **Add FAQ**, then enter the question and answer. A question can contain up to 200 characters and an
+answer up to 2,000. Expand an entry to edit it, or remove it with its delete action.
+
+**Saving and validating.** Complete the form and select **Save and create product**, or **Save changes** when editing. In the
+confirmation dialog, choose **Save as draft** to return later or **Validate product specification** to make it available
+for offers. A draft requires the required general information and product details to be complete.
+
+To resume work, return to **Products**, choose **Draft** or **Validated**, and use **Edit** on the specification.
+The list also provides **Validate** for drafts and a confirmed **Delete** action.
+
+When leaving a creation form with changes, the dialog offers continuing, discarding changes, or **Leave and save draft**
+when the required information is complete. Confirm the save action before leaving the editor.
+
+![Product specification General Info with image](images/user/ug-19-general-info.png)
+
+![Key features and business benefits in Product details](images/user/ug-19-product-details-features.png)
+
+![Key feature dialog with icon selection](images/user/ug-19-key-feature.png)
+
+![Linking a validated service specification](images/user/ug-20-linked-specs.png)
+
+![FAQs step](images/user/ug-20-faqs.png)
+
+![Save as draft or validate dialog for a product specification](images/user/ug-20-save-dialog.png)
+
+### Configuration options
+
+Product, service, and resource specifications use the configuration-option editor. In a product specification, these
+options determine what customers can configure and what providers can use to define standard or flexible pricing.
+
+Select **Add configuration option** and complete:
+
+| Field | What to provide |
+| --- | --- |
+| Name | Required option name, up to 100 characters. |
+| Type | String, Number, Number range, or Boolean. |
+| Description | Explanation of the option and its meaning. |
+| Is this configuration optional? | Choose whether customers can disable the option. |
+| Values | The permitted values or range, according to the type. |
+
+For **String**, enter each permitted choice and select **Add value**. For **Number**, supply a number and unit for each
+choice. For **Number range**, provide **From**, **To**, and a unit, then add the range. For **Boolean**, set the default
+value with the **Default value is true** control.
+
+Select **Save configuration option** to add it to the specification. Use the option's row menu to edit or delete it.
+
+For example, a product can define a “Storage” number range from 10 to 1,000 GB, a “Support” string option with Standard
+and Premium values, and an optional backup feature. An offer can then use these options in a configuration profile or
+price components.
+
+![Configuration option editor with a number range](images/user/ug-21-configuration-option.png)
+
+![Configuration options of a product specification](images/user/ug-21-configuration-options-list.png)
+
+### Compliance verification
+
+Use the product specification's **Compliance profile** step to provide evidence for the verification service:
+
+1. Select **Self attestation** to download the template.
+2. Complete the document and upload it under **Upload self attestation**.
+3. Add supporting compliance documents under **Additional attachments**, and wait for uploads to finish.
+4. Save the specification. Open it again with **Edit** when preparing the verification request.
+5. Select **Request validation** to review the evidence and organization information.
+6. Check the organization name, VAT identifier, address, country, website, and email. Complete the organization profile
+   first if the dialog identifies missing information.
+7. Select **Request Validation** in the dialog to submit the request.
+
+After assessment, the offer's **Compliance** tab displays the certification level and available evidence. The displayed
+levels include No level, Baseline, Professional, and Professional+.
+
+![Compliance profile with self-attestation and additional attachments](images/user/ug-22-compliance-profile.png)
+
+![Request Validation dialog with evidence and organization information](images/user/ug-22-request-validation.png)
+
+### Dataspace configuration
+
+When the marketplace is integrated with a data space, product specifications include a **Dataspace configuration**
+step, and DSP-compatible products and offers include additional settings. The
+[Data Space Integration Guide](dataspace-guide.md) explains how the data space connector uses this information and
+includes complete examples.
+
+**Credentials and policies.** In **Dataspace configuration**, select **Add dataspace configuration** to add the
+information that controls access to the service. Enter a name and an optional description, choose the type, paste
+its JSON value, and select **Add JSON** and **Save configuration option**:
+
+- **Credentials configuration**: the verifiable credential and claims that the customer's users need, for example an
+  `OperatorCredential` with the `OPERATOR` role. When an order is completed, the customer organization is registered
+  as a trusted issuer of that credential.
+- **Authorization policy**: an ODRL policy that controls access to the service, registered when an order is completed.
+
+Without DSP, this step is optional.
+
+![Dataspace configuration dialog with a credentials configuration](images/user/ug-23-credentials-configuration.png)
+
+**DSP-compatible products.** Where DSP integration is enabled, **General Info** includes the **DSP compatible**
+option. Select it when the service is offered through the Dataspace Protocol, so that other connectors can find it in
+your connector's catalog, negotiate a contract, and start a transfer. The **Dataspace configuration** step then
+becomes required and includes a **DSP configuration** section:
+
+- Add at least one endpoint where the service can be negotiated, with its **Name**, **Endpoint URL**, and
+  **Description**, and select **Add endpoint**.
+- Enter the **Upstream address** of the service that serves the data, and choose the **Transfer type**
+  (`HttpData-PULL` or `HttpData-PUSH`). Optionally, enter a **Transfer path** to append to the endpoint returned to
+  the consumer.
+- Complete **Target specification**, **Service configuration**, **Credentials config**, and **Policy config** with
+  valid JSON.
+
+![DSP compatible option in General Info](images/user/ug-23-dsp-compatible.png)
+
+![Dataspace configuration step of a DSP-compatible product](images/user/ug-23-dsp-configuration.png)
+
+**Contract definition of offers.** For offers based on a DSP-compatible product specification, a **Contract
+definition** step appears after **Terms & Conditions**. Select **DSP contract definition** and provide:
+
+- **Access policy**: ODRL policy that controls who can see the offer in your connector's catalog.
+- **Contract policy**: ODRL policy that controls who can negotiate a contract for the offer.
+
+![Contract definition step of a DSP offer](images/user/ug-23-contract-definition.png)
+
+### Pay per use metrics
+
+Open **My Offerings** → **Pay per use metrics** and select **New pay per use metric**.
+
+1. In **General Info**, enter a name that is unique for your provider and an optional Markdown description.
+2. In **Metrics**, select **Create new metric**. Enter the metric's name and optional description, then select **Save metric**.
+3. Add the other measurements needed by the service. At least one metric is required.
+4. Review **Summary** and save the usage specification.
+5. Return to the list and use **Validate** to make it available to usage-based price components.
+
+Use **Edit** to update a specification. The **Draft**, **Validated**, and **Deleted** tabs organize the list. Before deleting
+a metric specification, remove its use from active offers; the confirmation dialog identifies offers that still use it.
+
+For example, define a usage specification for a storage service with a “Transferred GB” metric, then select that
+specification and metric in the offer's usage price component.
+
+![Pay per use metrics list with the actions menu](images/user/ug-24-usage-list.png)
+
+![Metrics step of a pay per use metric](images/user/ug-24-usage-metrics.png)
+
+![Pay per use metric summary](images/user/ug-24-usage-summary.png)
+
+### Manage Product Offerings
+
+Open **My Offerings** → **Product offers** and select **New product offer**. First prepare a validated product
+specification, which you will select in the offer.
+
+The offer editor uses **General Info**, **Category**, **Terms & Conditions**, **Price plans**, and **Procurement Mode**.
+For DSP-enabled products, it also includes **Contract definition**. Use **Save and continue** and **Previous step** to
+move between steps. The step indicators show progress and required information to complete.
+
+**General Info** contains:
+
+| Field | What to provide |
+| --- | --- |
+| Name | Required offer name, up to 100 characters. |
+| Product Specifications | Select a validated product specification. |
+| Catalogue | Select your catalogue when catalogue management is enabled. |
+| Marketplace-specific selection | Complete any required additional selector configured by the marketplace. |
+| Product overview | Optional short description, up to 300 characters. |
+
+The product specification supplies the detailed product presentation and configuration options. It remains associated
+with the offer after creation.
+
+In **Category**, select a required root category and, where appropriate, its subcategory. Add up to five **Tags** to
+help describe the offer: type a tag and press Enter. Each tag can contain up to 20 characters; remove a tag with its
+remove control. Complete any additional fields presented for the marketplace's categories.
+
+In **Terms & Conditions**, write or paste the terms using the Markdown editor. You can also attach terms documents
+with **Browse files**. The selector accepts PDF and Word documents and displays a 5 MB limit. Review the listed files
+and remove any that should not be included.
+
+Continue with the [price plans](#price-plans) and [procurement settings](#procurement-and-external-billing).
+
+![Offer General Info](images/user/ug-25-offer-general.png)
+
+![Offer category, subcategory and tags](images/user/ug-25-offer-category.png)
+
+![Offer Terms & Conditions text and documents](images/user/ug-25-offer-terms.png)
+
+### Price plans
+
+In the offer's **Price plans** step, select how the service is priced:
+
+| Pricing option | Customer workflow |
+| --- | --- |
+| Free | Customers acquire the offer without a price charge. |
+| Tailored pricing | Customers send their requirements and negotiate a proposal with the provider. |
+| Online paid price | Customers select a priced plan and configure the offer for purchase. |
+
+For **Tailored pricing**, select **Add price plan**, enter a required name and an optional description, and select
+**Save price plan**. Add at least one plan. The description can contain up to 300 characters and should explain the
+scope of the tailored service.
+
+For **Online paid price**, select **Add price plan** and choose its type:
+
+- **Standard plan**: a plan with a predefined configuration profile. Choose the values included in this plan from the
+  product specification's configuration options.
+- **Flex plan**: a plan whose options customers can configure. Price components can be linked to the selected values
+  or ranges.
+
+Standard plans are available for product specifications with configuration options. A Flex plan can also contain
+charges that apply independently of a particular option.
+
+For an online paid plan:
+
+1. Enter a required **Name** and **Description**. The name can contain up to 100 characters and the description up to 300.
+2. Review **Relevant Configuration Options**. Use **Choose Options** to control which options and values are available
+   in the plan. For a range, set its available lower and upper bounds within the specification's range.
+3. For a Standard plan, use **Set configuration profile** to choose the included value for each option and save the profile.
+4. Select the plan's **Currency**: EURO, US DOLLAR, or POUND. All its price components use that currency.
+5. Add at least one [price component](#price-components-and-tiers).
+6. Select **Save price plan** to return to the plan list.
+
+A predefined configuration profile and per-plan option restrictions are alternative ways to define the configuration.
+Use the profile controls for a predefined configuration, or **Choose Options** to restrict the customer's choices.
+Values already used by a price component remain available to that component.
+
+Use the plan's actions menu to **Edit** or **Delete** it. Save the offer after completing changes to its plans.
+
+![Price plans step with the pricing options](images/user/ug-26-price-plans-step.png)
+
+![Standard or Flex plan selection](images/user/ug-26-plan-type.png)
+
+![Price plans of an offer](images/user/ug-26-price-plans-list.png)
+
+![Paid price plan editor](images/user/ug-27-plan-editor.png)
+
+![Choose Options dialog](images/user/ug-27-choose-options.png)
+
+![Set configuration profile dialog of a Standard plan](images/user/ug-27-configuration-profile.png)
+
+### Price components and tiers
+
+Select **Add price component** inside an online paid plan. Enter a name, optional description, and non-negative
+**Base price**, then select the **Price type**:
+
+| Price type | Additional settings |
+| --- | --- |
+| One time | A single charge. |
+| Recurring | Select a Daily, Weekly, Monthly, or Yearly charging period. |
+| Recurring-prepaid | Select the period for the prepaid recurring charge. |
+| Usage | Select a validated **Usage specification** and one of its **Metric** values. |
+
+For a Flex plan, optionally link the component to a **Configuration option**. For an option with individual choices,
+select the **Value** to which the component applies. For a numeric range, define its price tiers.
+
+To include a discount, enable **Include a discount**, enter its amount, and choose **Percentage (%)** or **Fixed amount**.
+Provide the duration and duration unit. Review the final price where the form displays it.
+
+Select **Save price component**. Use the component's actions menu to edit or delete it.
+
+**Range-based tiers.** Select a range configuration option in a Flex component and add tiers in **Tier list**:
+
+1. Set the tier's **Min.** and **Max.** within the product option's range, using the fields or sliders.
+2. Enter the **Price** and **Price type**.
+3. Complete the recurring period or usage specification/metric if required by that type.
+4. Optionally give the tier a name and description and include a discount.
+5. Select **Save tier** and repeat for the remaining ranges.
+6. Cover the complete configuration range with valid tiers, then select **Save price component**.
+
+The editor identifies uncovered ranges and invalid intervals. Review the tier table before saving the component and
+then save the price plan.
+
+![Recurring price component with a discount](images/user/ug-28-price-component.png)
+
+![Tier form for a range configuration option](images/user/ug-29-tier-form.png)
+
+![Tier list covering the configuration range](images/user/ug-29-tiers.png)
+
+### Procurement and external billing
+
+In **Procurement Mode**, choose how the service will be processed:
+
+| Mode | Workflow |
+| --- | --- |
+| Manual | The provider manages payment and fulfillment manually. |
+| Payment Automatic - Procurement Manual | Payment uses the connected payment service; the provider handles fulfillment. |
+| Automatic | Payment and procurement use the automated service flow. |
+
+To use a mode with automatic payment, first connect a payment gateway through your payment-provider account. The form
+provides **Check the payment gateway here** when the provider portal is available. You can also open **Profile** →
+**Payment dashboard**.
+
+If the offer uses an external billing service, select **Set external billing** and enter its **External billing engine URL**.
+Use the service endpoint supplied for that offer's billing integration.
+
+![Procurement modes](images/user/ug-30-procurement-modes.png)
+
+![Automatic procurement with an external billing engine](images/user/ug-30-procurement.png)
+
+### Preview, drafts, and publication
+
+Use **Preview** in the offer editor to inspect **Product details** and **Card preview**. Check the product presentation,
+pricing information, categories, and compliance content before saving.
+
+On the final step, select **Create offer** or **Update offer**. Review the confirmation preview and select
+**Confirm & publish** or **Confirm & update**, as shown. Use **Back to edit** to make further changes.
+
+Manage public availability from **Product offers**:
+
+| Tab | Available work |
+| --- | --- |
+| Draft | Complete or edit offers and publish those marked **Ready to be published**. |
+| Published | Edit, duplicate, or unpublish an offer. |
+| Retired | Review unpublished offers and publish them again when ready. |
+| Deleted | Review archived offers. |
+
+To publish a saved offer, open its row's actions menu and select **Publish**. A complete offer includes its product,
+category, and procurement details. Use **Edit** to finish an offer marked **Not completed**.
+
+Use **Unpublish** to withdraw a published offer from sale. **Duplicate** creates a draft based on a published offer;
+review and edit it before publication. For draft or retired offers, use **Delete** and confirm the dialog to archive them.
+
+When leaving a new offer with changes, choose **Continue editing**, **Discard changes**, or **Leave and save draft**.
+Saving a draft requires an offer name, selected product specification, and a catalogue where the catalogue selector is
+required. Return through **Draft** to finish the offer.
+
+![Offer preview, Product details tab](images/user/ug-31-preview-details.png)
+
+![Offer preview, Card preview tab](images/user/ug-31-preview-card.png)
+
+![Confirm & publish dialog](images/user/ug-31-confirm-publish.png)
+
+![Product offers list with tabs and the actions menu of a published offer](images/user/ug-32-offers-actions.png)
+
+### Manage Received Orders
+
+Open **Product Orders** → **Product Orders** → **As Provider**. Filter by action or status and open an order's details
+to review the customer, billing contact, and requested items.
+
+For order items handled through manual procurement, use the available item actions to progress fulfillment:
+
+1. Acknowledge a new item or cancel it.
+2. Move an acknowledged item to **inProgress** when processing starts.
+3. Complete an item in progress, or mark it **failed** when fulfillment fails.
+4. Review and confirm the requested state change in the confirmation dialog.
+
+Use **Order Notes** to discuss requirements and progress with the customer. The order action identifies whether the
+request acquires a product, changes its configuration, or terminates a subscription.
+
+Open **Product Orders** → **Invoices** → **As Provider** to review customer invoices. You can inspect their applied
+billing rates, download an invoice, and edit its invoice number with the row's edit/save actions.
+
+![Provider product orders list](images/user/ug-33-orders-provider.png)
+
+![Provider order details with item actions](images/user/ug-33-order-details.png)
+
+![Order item state change confirmation](images/user/ug-33-confirm-action.png)
+
+![Order notes](images/user/ug-33-order-notes.png)
+
+## Quotes
+
+Quotes support services whose scope and price need to be agreed with the customer. When enabled, the user menu's
+**Quotes** entry opens the **Tailored offerings Dashboard**, with **As Customer** and **As Provider** views.
+
+### Request a tailored offer
+
+1. Open a tailored offer's detail page and select **Create quote**.
+2. In **Request Quote**, review the product and provider.
+3. Enter **Message / Requirements**, with at least 10 characters, explaining the scope, configuration, quantities, or
+   questions the provider should consider.
+4. Set the required **Request Date** for the quote.
+5. Select **Send Request** and close the confirmation.
+6. Open **Quotes** → **As Customer** to follow the request.
+
+Use **Filter by status** to find a request and **Refresh** to reload the dashboard. The rows identify the request date,
+other party, product, and current status.
+
+![Request Quote form](images/user/ug-34-request-quote.png)
+
+![Tailored offerings dashboard, As Customer](images/user/ug-34-quotes-customer.png)
+
+### Negotiate and accept a proposal
+
+Open a request's **Details** to review the participants, request, dates, state, and attachments. The dialog explains the
+current stage and available actions. Use **Chat** to exchange messages with the other party; messages remain associated
+with the quote.
+
+The tailored-offer workflow is:
+
+1. The provider opens **Quotes** → **As Provider**, reviews the request, and sets an **Expected Date** for delivering
+   the proposal.
+2. The provider selects **Accept Quote** and confirms to begin preparing the proposal.
+3. The provider uploads the proposal as a PDF attachment, up to 10 MB. The submitted proposal becomes available to the customer.
+4. The customer opens **Details**, downloads the proposal, and uses **Chat** to discuss it.
+5. The customer selects **Accept Quote** and confirms when satisfied with the proposal. The available **Cancel Quote**
+   action can end the negotiation instead.
+6. After acceptance, the provider uses **Create Offer** to prepare the agreed customer-specific offer.
+
+The dashboard describes the successive stages as request sent/received, request accepted, offering submitted,
+and offering accepted. Use the state explanation in **Details** to see the next action for your role.
+
+![Tailored offerings dashboard, As Provider](images/user/ug-35-quotes-provider.png)
+
+![Quote accepted by the provider with expected date and PDF upload](images/user/ug-35-provider-accepted.png)
+
+![Proposal submitted to the customer](images/user/ug-35-proposal-uploaded.png)
+
+![Customer accepting the proposal](images/user/ug-35-customer-accept-action.png)
+
+![Quote chat](images/user/ug-35-chat.png)
+
+### Create the agreed customer-specific offer
+
+As the provider, open the accepted quote's **Details** and select **Create Offer**. The marketplace opens the
+**Create product offer** workflow for the agreed product, with the steps **Party Info**, **Price Plans**,
+**Procurement Mode**, and **Summary**.
+
+1. In **Party Info**, select the customer organization the exclusive offer is for. Use the search box to find it.
+2. In **Price plans**, choose **Free** or **Online paid price** for the agreed offer. For online pricing, add a plan
+   with its name and description, and define its price components and any configuration profile.
+3. Select the **Procurement Mode** and any external billing connection.
+4. Review the summary, which identifies the customer for the exclusive offer.
+5. Select **Create product offer**.
+
+The customer can then acquire the agreed offer through the marketplace's order process.
+
+The customer-specific pricing editor uses drawers for the plan, its configuration profile, and its price components.
+Use **Add Tier Pricing** for range-based pricing, then save the plan before advancing to procurement. The pricing type
+is shared by the plans in this offer; choose it before adding plans.
+
+![Create Offer action of an accepted quote](images/user/ug-36-create-offer-action.png)
+
+![Party Info step of the customer-specific offer](images/user/ug-36-party.png)
+
+![Summary of the exclusive offer for the customer](images/user/ug-36-summary.png)
+
+## Tenders
+
+Tenders let a customer send a common request to several providers and compare their proposals. When enabled, open
+**Tenders** from the user menu. The dashboard provides **As Buyer** and **As Provider** views.
+
+### Create and submit a tender
+
+In **As Buyer**, select **Create Tender**:
+
+1. Enter the required **Tender Title** and select **Save**.
+2. Set **Tender Start Date** and **Tender End Date**. Use the date fields or picker; the end date must follow the start date.
+3. Upload the required **PDF Attachment** describing the request. The limit is 10 MB.
+4. Select **Next: Select Providers**.
+5. Narrow the provider candidates using **All Categories**, **Compliance Levels**, **Addressable Sectors**, **Country**,
+   and **Integration Framework**. Use **Clear all** to reset these filters.
+6. Select the providers to invite and choose **Save Providers List**.
+7. Review **Already Invited Providers**. Add other providers or remove invitations as needed before submission.
+8. Select **Submit Tender** and confirm **Finalize** to notify the invited providers.
+
+Saving the title creates a tender you can continue preparing. Before submission, use **Edit** on the dashboard to
+complete the tender, replace its request document, or adjust its provider list.
+
+![Tender title, dates and PDF request](images/user/ug-37-create-tender.png)
+
+![Provider selection with filters](images/user/ug-38-select-providers.png)
+
+![Already invited providers](images/user/ug-38-invited-providers.png)
+
+![Finalize tender confirmation](images/user/ug-38-submit-confirm.png)
+
+### Follow responses and select an offer
+
+In **As Buyer**, the dashboard shows the tender title, status, start and end dates, and request attachment. Expand a
+submitted tender to see **Related Provider Quotes**, with each provider's state, attachments, chat, and details.
+
+The tender's status progresses through **Not Yet Submitted**, **Invites Sent, Waiting Acceptance**, **Tender Started**,
+and **Tender Closed**. Check its dates and current status before expecting provider proposals or selecting a response.
+
+Use **Broadcast** on an expanded tender, or **Broadcast Message** in its details, to send the same message to all invited
+providers. Use a provider quote's **Chat** for an individual conversation.
+
+As an invited provider:
+
+1. Open **Tenders** → **As Provider** and select **Details** on the request.
+2. Review the customer request PDF and tender dates.
+3. Set the expected proposal date when requested, then use **Accept Invite** to participate, or **Cancel Quote** to decline.
+4. When the tender is open for proposals, upload the response PDF using the attachment control in **Details**.
+5. Follow the request's state and use **Chat** for clarifications with the customer.
+
+After the tender closes, the buyer can review the proposals, open the chosen provider quote, and select **Accept Quote**.
+Confirming the selection accepts that proposal and rejects the other provider offers in the tender. The selected provider
+can then use **Create Offer** to prepare the customer-specific offer.
+
+Use **Cancel Tender** in the tender's details to cancel the tender and its related requests; review the confirmation
+before proceeding.
+
+![Buyer tender dashboard with related provider quotes](images/user/ug-39-tender-expanded.png)
+
+![Provider tenders dashboard](images/user/ug-39-tenders-provider.png)
+
+![Tender invitation details with Accept Invite](images/user/ug-39-provider-invite-actions.png)
+
+## Analytics and support
+
+When **Analytics** is available in the user menu, open it to view the **Analytics Dashboard**. Its **Business Insights**
+tab presents the configured marketplace business dashboard, and **Usage Monitor** presents platform usage monitoring.
+Use each dashboard's own controls to explore its data. **Open Superset** opens the reporting service in a separate tab
+where available. A tab shows **No dashboard configured** until the operator configures its dashboard; see the
+[Administrator Guide](admin-guide.md).
+
+![Analytics dashboard with Business Insights and Usage Monitor tabs](images/user/ug-40-analytics.png)
+
+Select **Blog** in the header to read published articles. Open an article to read its full content.
+
+For questions about a service, open the provider's page from the offer details or its catalogue. Use the provider's
+**Support & Contact** information to contact the organization.

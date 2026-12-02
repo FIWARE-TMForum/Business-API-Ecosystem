@@ -1,7 +1,7 @@
 stacks:
-  - id: 2026.10.20
-    description: "New GUIs for provider forms and catalog pages"
-    front: 2.25.0
-    proxy: 11.25.0
-    charging: 11.9.1
-    apis: 1.15.1
+  - id: 2026.12.01
+    description: "Plugin management, data space integration and TM Forum APIs 2.x"
+    front: 3.0.0
+    proxy: 12.0.0
+    charging: 12.0.0
+    apis: 2.2.1
