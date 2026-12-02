@@ -4,7 +4,7 @@ This guide explains how marketplace administrators manage the Business API Ecosy
 
 Installation, service connections, authentication providers, and deployment defaults are covered in the [Installation and Administration Guide](installation-administration-guide.md) and the [Configuration Guide](configuration-guide.md). Seller and customer workflows are covered in the [User Guide](user-guide.md).
 
-> **Screenshots:** The screenshot placeholders in this guide describe the images to capture from a running marketplace. They are intentionally text placeholders so the documentation can be built before screenshots are available.
+Instructions and screenshots use the BAE interface with example data: the provider organization *Atlas Cloud Services*, a default catalog named *BAE Marketplace*, and example plugins, categories, and contact addresses.
 
 (admin-access)=
 ## Accessing Administration
@@ -18,7 +18,11 @@ To access Administration, you need an account with the marketplace administrator
 
 The marketplace administrator role name is configured by the deployment.
 
-> **Screenshot placeholder — `admin-personal-session`:** The Change session menu in an organization session, highlighting the user's own username as the option for switching to a personal session.
+![Change session list opened from an organization session, with the administrator's username at the end](images/admin/admin-personal-session.png)
+
+In the personal session, the user menu includes **Administration**:
+
+![User menu in the personal session with the Administration entry](images/admin/admin-user-menu.png)
 
 The Administration page is available at `/admin` on the frontend. On a large screen, its sections appear in the left menu. On a small screen, use the **Administration** dropdown. **Categories** opens by default.
 
@@ -26,6 +30,7 @@ The Administration page is available at `/admin` on the frontend. On a large scr
 | --- | --- | --- |
 | Catalog | Default catalog | Create or update the marketplace's default catalog. |
 | Catalog | Categories | Create and update the category hierarchy. |
+| Catalog | Plugins | Install, upgrade, and remove service and resource plugins. Shown only to marketplace administrators. |
 | Business | Verification | Attach a verifiable credential to a product specification. |
 | Business | Revenue sharing | Open the operator revenue-sharing screen; see its current limitations below. |
 | Config | Email | Configure outgoing email and contact-request recipients. |
@@ -34,15 +39,15 @@ The Administration page is available at `/admin` on the frontend. On a large scr
 | Config | Search & filters | Choose the primary category hierarchy and additional filters. |
 | Config | Features | Enable or disable supported marketplace features. |
 
-Accounts with the configured **certifier** role can also enter Administration to use **Verification**. Managing marketplace settings requires the administrator role.
+Accounts with the configured **certifier** role can also enter Administration to use **Verification**. Managing marketplace settings and plugins requires the administrator role.
 
-> **Screenshot placeholder — `admin-navigation`:** The user menu with Administration selected and the Administration page showing all three menu groups. Capture the desktop sidebar; a second image can show the mobile dropdown.
+![Administration page with the Catalog, Business, and Config menu groups and the Categories list](images/admin/admin-navigation.png)
 
 ## Saving changes
 
 Opening a configuration section loads its current values. Edit the values and use that section's save button to apply your changes. Wait for the success message before leaving the section.
 
-The **Features**, **Search**, **Search & filters**, and **Analytics** settings are saved by the Logic Proxy. Saved feature, search, and analytics values take precedence over their corresponding deployment defaults and persist across proxy restarts. **Email** settings are submitted to the Charging Backend, and catalog and category changes update the catalog service.
+The **Features**, **Search**, **Search & filters**, and **Analytics** settings are saved by the Logic Proxy. Saved feature, search, and analytics values take precedence over their corresponding deployment defaults and persist across proxy restarts. **Email** settings and **Plugins** are managed by the Charging Backend, and catalog and category changes update the catalog service.
 
 After saving, reload the marketplace to load the updated navigation, search behavior, and forms. Other users may also need to reload to see the changes.
 
@@ -61,14 +66,18 @@ The default catalog provides the category roots used by the marketplace. Configu
 
 Saving creates the catalog when none is configured, or updates the configured catalog.
 
-> **Screenshot placeholder — `admin-default-catalog`:** The Default catalog page with its ID, name, description, and Save default catalog button. Use example catalog data.
+![Default catalog page showing the default catalog ID, name, and description](images/admin/admin-default-catalog.png)
+
+Once a default catalog is configured, the marketplace home page and the **Categories** page show its root categories. Categories that are not part of the default catalog hierarchy are no longer listed there.
 
 (admin-categories)=
 ## Categories
 
 Categories organize the products and offerings that sellers publish. They can form a hierarchy of root categories and nested categories. The **Categories** page displays the hierarchy with category names, status, last update, and edit actions.
 
-With a default catalog configured, this page loads its associated category roots and their descendants. New root categories are associated with the default catalog.
+With a default catalog configured, this page loads its associated category roots and their descendants. New root categories are associated with the default catalog. Nested categories are shown with their parent path, for example *Service categories / Security*.
+
+![Categories list with two root categories and their nested categories](images/admin/admin-categories.png)
 
 ### Creating a category
 
@@ -80,7 +89,11 @@ With a default catalog configured, this page loads its associated category roots
 
 New categories are created with status **Active**.
 
-> **Screenshot placeholder — `admin-category-create`:** The category creation form with a name, Markdown description, and parent selection enabled. Include an example parent and child hierarchy.
+![New category form with a name, a Markdown description, and Service categories selected as the parent](images/admin/admin-category-create.png)
+
+![Category summary step before Create category is selected](images/admin/admin-category-create-summary.png)
+
+> **Note:** Avoid the `&` character in category names. The Logic Proxy checks whether the name already exists without URL-encoding it, so creating a category such as *Cloud & Infrastructure* fails with a server error. Use *and* instead.
 
 ### Updating a category
 
@@ -91,9 +104,46 @@ New categories are created with status **Active**.
 
 The editor supports **Active**, **Launched**, **Retired**, and **Obsolete** statuses. Retiring or marking a category obsolete can remove its association with the default catalog, so check the resulting browse hierarchy after saving.
 
-> **Screenshot placeholder — `admin-category-update`:** The category list with an edit action highlighted, followed by the edit form showing the status selector.
+![Update category form with the status selector and the parent category selection](images/admin/admin-category-update.png)
 
 Category names also matter when configuring **Search & filters**: the primary root and category-based filter roots are looked up by their exact names. If you rename one of these roots, update the corresponding search configuration.
+
+(admin-plugins)=
+## Plugins
+
+Plugins define the types of services and resources that sellers can register, together with their form fields and the processing performed when assets are created, activated, renewed, or terminated. Use **Administration → Plugins** to manage them from the browser. This section is visible only to accounts with the marketplace administrator role; the Charging Backend also rejects plugin operations from other accounts.
+
+The structure of a plugin package and the command-line alternative are described in the [Plugins Guide](plugins-guide.md).
+
+![Plugins page with the installation form and two installed plugins](images/admin/admin-plugins.png)
+
+### Installing or upgrading a plugin
+
+1. Open **Administration → Plugins**.
+2. In **Plugin ZIP package**, choose a single, nonempty `.zip` package.
+3. Select **Install plugin** and wait for the success message, *Installed <name> <version> successfully*.
+4. Check that the plugin appears in **Installed plugins**.
+
+The plugin's `package.json` identifies it. Uploading a package for a plugin that is already installed upgrades it, but only if the package has a newer version; installing the same or an older version is rejected. An upgrade cannot change a plugin's type between service and resource.
+
+Once installed, the plugin is available immediately in the **Service type** or **Resource type** list of the matching specification form in **My Offerings**.
+
+The Charging Backend validates the package before installing it. It reports, for example, a package that is not a valid ZIP file, a manifest that fails validation, a version that is not newer than the installed one, or a package that exceeds the configured size limits. The upload limit is set by `BAE_CB_MAX_UPLOAD_SIZE`, and the expanded package limits by `BAE_CB_PLUGIN_EXPANDED_MAX_BYTES` and `BAE_CB_PLUGIN_ARCHIVE_MAX_ENTRIES`.
+
+If the interface reports that installation *may have completed* (for example, after a timeout), select **Refresh list** and check the installed version before trying again.
+
+### Installed plugins
+
+The **Installed plugins** table shows each plugin's name and ID, type (**Service** or **Resource**), version, author, and the catalog **Category ID** created for it. Select **Refresh list** to reload the table.
+
+### Removing a plugin
+
+1. Select **Delete plugin** in the plugin's row.
+2. Confirm in the dialog. Deleting uninstalls the plugin and removes its category.
+
+![Delete plugin confirmation dialog](images/admin/admin-plugin-delete.png)
+
+A plugin cannot be removed while existing specifications reference it; the interface then reports that the plugin is in use. Only one plugin operation can run at a time, so a request made while another installation or removal is running is rejected and can be retried later.
 
 (admin-verification)=
 ## Verification
@@ -108,11 +158,13 @@ Use **Verification** to attach a verifiable credential to a product specificatio
 
 The credential is stored as the product specification's `Compliance:VC` characteristic. Uploading another credential replaces the previous value of that characteristic and preserves the other characteristics.
 
-> **Screenshot placeholder — `admin-verification`:** The Verification form showing Product ID, Verifiable Credential, and Add. Use a non-production example credential.
+![Verification form with a product specification ID and an example credential](images/admin/admin-verification.png)
 
 ## Operator revenue sharing
 
-**Administration → Revenue sharing** opens **Operator revenue sharing**. The current screen displays a static summary with example data.
+**Administration → Revenue sharing** opens **Operator revenue sharing**. The current screen displays a static summary with example data; it is not calculated from marketplace transactions.
+
+![Operator revenue sharing page with its static summary](images/admin/admin-revenue-sharing.png)
 
 Providers can view their revenue-sharing information through **Profile → Revenue sharing**, as described in the
 [User Guide](user-guide.md#revenue-sharing-and-external-account-services).
@@ -124,26 +176,35 @@ Use **Administration → Email** to configure the SMTP connection for outgoing m
 
 | Field | Value to provide |
 | --- | --- |
-| SMTP Server | Hostname of the outgoing mail server. |
-| SMTP Port | Port supplied by the mail service administrator. |
-| Source email | Sender address for outgoing messages. |
-| Email User | Username used to authenticate to the SMTP server. |
-| Email Password | Password used to authenticate to the SMTP server. |
-| General inquiries destination email | Recipient for general contact requests. |
-| Technical support destination email | Recipient for technical support requests. |
-| Onboarding support destination email | Recipient for onboarding requests. |
-| Legal support destination email | Recipient for legal support requests. |
+| SMTP Server | Hostname of the outgoing mail server. Required. |
+| SMTP Port | Port supplied by the mail service administrator. Required. |
+| Source email | Sender address for outgoing messages. Required. |
+| Email User | Username used to authenticate to the SMTP server. Required. |
+| Email Password | Password used to authenticate to the SMTP server. Required only for the first configuration. |
+| General inquiries destination email | Recipient for general contact requests. Optional. |
+| Technical support destination email | Recipient for technical support requests. Optional. |
+| Onboarding support destination email | Recipient for onboarding requests. Optional. |
+| Legal support destination email | Recipient for legal support requests. Optional. |
 
-1. Open **Email** and wait for the current configuration to load.
-2. Fill in the SMTP fields and all four destination addresses. The form marks these fields as required and checks the email-address format.
-3. Enter the SMTP password. For privacy, the password field is blank when the saved configuration is loaded.
-4. Select **Add**, which is also the action used to update an existing configuration.
-5. Wait for **Email configuration updated successfully**. The interface clears the password field after a successful save.
-6. Submit a contact request and confirm it reaches the appropriate support recipient. This checks delivery as well as the saved form values.
+![Email page with the SMTP settings, a stored password, the contact destinations, and the Test saved configuration and Save buttons](images/admin/admin-email.png)
 
-The request's support type determines the destination address. **Source email** identifies the sender of outgoing messages.
+1. Open **Email** and wait for the current configuration to load. The form stays disabled while it loads.
+2. Fill in the SMTP fields. The form checks the format of the email addresses.
+3. Enter the SMTP password when configuring email for the first time. Once a password is stored, the field shows *Password configured*: leave it blank to keep the stored password, or enter a new one to replace it. The stored password is never sent back to the browser.
+4. Enter the contact destinations you need. Clear a destination field to remove it.
+5. Select **Save** and wait for **Email configuration updated successfully**.
+6. Select **Test saved configuration**.
 
-> **Screenshot placeholder — `admin-email`:** The Email page with the SMTP fields and four contact destination addresses. Leave the password hidden and use example addresses.
+**Test saved configuration** checks the connection, TLS negotiation, and authentication against the SMTP server using the saved settings, including any environment defaults, without sending an email. Save your changes before testing them. The result is one of the following:
+
+- *SMTP connection, TLS and authentication checks passed. No email was sent.*
+- *SMTP connection, TLS or authentication failed.* Check the saved settings and that the server is reachable from the Charging Backend.
+- *The SMTP test timed out.*
+- *The saved email configuration is missing or invalid.* Save a complete configuration first.
+
+The test uses STARTTLS with certificate verification, so the SMTP server must offer STARTTLS and present a certificate trusted by the Charging Backend.
+
+The request's support type determines the destination address. To check delivery end to end, submit a contact request and confirm it reaches the appropriate recipient.
 
 (admin-analytics)=
 ## Analytics
@@ -194,7 +255,7 @@ For example, replace the illustrative URL and IDs below with values supplied for
 
 Use the JSON object shown above, with a Boolean `analyticsEnabled` value and non-empty strings for the other values.
 
-> **Screenshot placeholder — `admin-analytics`:** The Analytics form showing the availability switch, URL, three dashboard IDs, guest-token path, and JSON editor with Load JSON and Save JSON.
+![Analytics page with the JSON editor, the availability switch, the analytics URL, the three dashboard IDs, and the guest-token path](images/admin/admin-analytics.png)
 
 (admin-search)=
 ## Search
@@ -219,7 +280,7 @@ The proxy adds these paths to **Search engine URL**. Coordinate the keyword form
 
 An empty **Search engine URL** disables the external search integration. This also changes the search availability advertised to the frontend.
 
-> **Screenshot placeholder — `admin-search`:** The Search form with Search engine URL, Use query keyword, and Save.
+![Search page with the search engine URL and the Use query keyword switch](images/admin/admin-search.png)
 
 (admin-search-filters)=
 ## Search & filters
@@ -304,7 +365,7 @@ Paste only the search-filter configuration object, without wrapping it in a `sea
 
 Before using this example, create **Service categories** and **Deployment models** as category roots. Have the search service administrator configure `procurementType` with the supplied `dome:map_procurement_type` mapper and index the offerings. The mapper assigns `tailored` when the offering's first price plan uses custom pricing, and `online` otherwise.
 
-> **Screenshot placeholder — `admin-search-filters`:** The rooted configuration form showing Primary root name, one categoryRoot filter with Offer form placement, one configured filter with options, and the JSON controls.
+![Search & filters page in rooted mode, with a categoryRoot filter and a configured filter with two options](images/admin/admin-search-filters.png)
 
 (admin-features)=
 ## Features
@@ -331,7 +392,7 @@ Configure the supporting service integrations before enabling their features. **
 
 Saved switches override the corresponding environment defaults. To change a saved value, return to **Features**, change the switch, and save again.
 
-> **Screenshot placeholder — `admin-features`:** The feature switches documented above, their descriptions, and Save.
+![Features page with the feature switches](images/admin/admin-features.png)
 
 (admin-content)=
 ## Managing Blog, News & Events, and FAQs
@@ -355,16 +416,22 @@ Administrators manage public content from the corresponding public page.
 
 Article slugs use lowercase letters, numbers, and hyphens and must be unique across the stored entries. Saving publishes the content on its corresponding public page.
 
-> **Screenshot placeholder — `admin-content-create`:** The entry editor for a News / Event with its title, slug, optional metadata, featured image control, and content editor. Include a second image showing the simpler FAQ Question and Answer form.
+![Entry editor for a News / Event with title, slug, metadata, date, featured image, and Markdown content](images/admin/admin-content-create.png)
+
+![Entry editor for an FAQ, with only the Question and Answer fields](images/admin/admin-content-faq-create.png)
 
 ### Editing and deleting content
 
-Open the page containing the entry and select its edit action. The editor loads the saved fields and provides an **Update entry** action. The article detail page also provides management actions for administrators.
+When you are signed in as an administrator, each entry on the public page shows an edit action (pencil) and a delete action (bin). The article detail page provides the same actions.
 
-> **Current limitation:** In the inspected frontend, the Update entry action returns to the public page without sending the update request. Edits made through this action do not persist. This action needs a frontend fix before it can be used to save changes to existing content.
+![News & Events page with the edit and delete actions of an entry](images/admin/admin-content-news.png)
 
-To delete an entry, select its delete action and confirm in the dialog. Check the public page afterwards to confirm the entry has been removed. Deleting an entry has no undo action in this interface.
+![FAQ page with the edit and delete actions of a question](images/admin/admin-content-faq.png)
 
-> **Screenshot placeholder — `admin-content-manage`:** An example article or FAQ with edit/delete actions visible, plus the deletion confirmation dialog.
+To edit an entry, select its edit action. The editor loads the saved fields; change them and select **Update entry**. The interface returns to the public page after the update is saved.
 
-<!-- Implementation reviewed: BAE-Frontend c3b1ff5c (src/app/pages/admin, src/app/pages/dome-blog, src/app/offerings/faq, src/app/data, src/app/services); business-ecosystem-logic-proxy fa34cb9e (controllers/admin.js, controllers/tmf-apis/catalog.js, controllers/domeBlog.js, controllers/contactUs.js, lib/search.js, server.js); SEAMWARE/tmf-search-engine b7ab31f (src/app/api/routes.py, src/app/models/api.py, src/app/search, src/app/mappers/dome.py, doc). Deployment defaults were inspected in the local config.js working copy. -->
+To delete an entry, select its delete action and confirm in the dialog. Deleting an entry cannot be undone.
+
+![Delete entry confirmation dialog](images/admin/admin-content-delete.png)
+
+<!-- Implementation reviewed: BAE-Frontend 5148d4fd (src/app/pages/admin incl. plugins and email, src/app/pages/dome-blog, src/app/offerings/faq, src/app/data, src/app/services); business-ecosystem-logic-proxy fa34cb9e (controllers/admin.js, controllers/tmf-apis/catalog.js, controllers/domeBlog.js, controllers/contactUs.js, lib/search.js, server.js); business-ecosystem-charging-backend 899517e0 (wstore/asset_manager/resource_plugins, wstore/admin/users); SEAMWARE/tmf-search-engine b7ab31f (src/app/api/routes.py, src/app/models/api.py, src/app/search, src/app/mappers/dome.py, doc). Deployment defaults were inspected in the local config.js working copy. -->
