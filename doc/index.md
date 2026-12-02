@@ -26,8 +26,7 @@ The User Guide and Administrator Guide describe the default **BAE theme** interf
 - [Configuration Guide](configuration-guide.md): Deployment settings, environment variables, and their relationship to settings managed through Administration.
 - [Administrator Guide](admin-guide.md): The guide for marketplace administrators managing categories, business settings, features, and public content through the web interface.
 - [User Guide](user-guide.md): Profiles, purchasing, inventory, provider specifications and offers, pricing, quotes, and tenders in the web interface.
-- [Programmer Guide](programmer-guide.md): The guide for programmers that explains how to develop plugins.
-- [Plugins Guide](plugins-guide.md): The guide for admins that cover the available plugins.
+- [Plugins Guide](plugins-guide.md): How to develop and manage service and resource plugins, and how providers complete their information.
 
 (documentation)=
 ```{toctree}
@@ -38,6 +37,5 @@ installation-administration-guide
 configuration-guide
 admin-guide
 user-guide
-programmer-guide
 plugins-guide
 ```

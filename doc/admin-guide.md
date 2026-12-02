@@ -113,7 +113,7 @@ Category names also matter when configuring **Search & filters**: the primary ro
 
 Plugins define the types of services and resources that sellers can register, together with their form fields and the processing performed when assets are created, activated, renewed, or terminated. Use **Administration → Plugins** to manage them from the browser. This section is visible only to accounts with the marketplace administrator role; the Charging Backend also rejects plugin operations from other accounts.
 
-The structure of a plugin package and the command-line alternative are described in the [Plugins Guide](plugins-guide.md).
+How to develop plugin packages, and how to manage them from the command line, is described in the [Plugins Guide](plugins-guide.md).
 
 ![Plugins page with the installation form and two installed plugins](images/admin/admin-plugins.png)
 

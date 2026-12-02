@@ -366,9 +366,13 @@ When the marketplace uses automatic catalogue assignment, the offering workflow 
 Open **My Offerings** → **Services** or **Resources** and use the add-new-specification button.
 
 1. In **General Info**, provide a **Name**, up to 100 characters, and an optional **Description**.
-2. Select **Save and continue** to open **Configuration options**.
-3. Add any configurable parameters using the [configuration-option editor](#configuration-options).
-4. Complete the form and choose **Save as draft** or **Validate service specification** / **Validate resource specification**.
+2. If the marketplace has service or resource plugins installed, choose a **Service type** or **Resource type**, or
+   keep **No service type** / **No resource type**. See [Service and resource types](#service-and-resource-types).
+3. Select **Save and continue**. If you selected a type, complete the **Service details** or **Resource details** step
+   and select **Save and continue** again.
+4. In **Configuration options**, add any configurable parameters using the
+   [configuration-option editor](#configuration-options).
+5. Complete the form and choose **Save as draft** or **Validate service specification** / **Validate resource specification**.
 
 Drafts let you return to the work later. Validated service and resource specifications can be selected in a product
 specification. Use the list's **Draft**, **Validated**, and **Deleted** tabs and its **Edit**, **Validate**, and **Delete**
@@ -377,6 +381,43 @@ actions to manage them.
 ![Service specification General Info](images/user/ug-18-service-spec-general.png)
 
 ![Save as draft or validate dialog for a service specification](images/user/ug-18-service-spec-save-dialog.png)
+
+(service-and-resource-types)=
+#### Service and resource types
+
+Marketplace administrators can install plugins that define types of services and resources, such as a managed API or
+a dataset. When at least one plugin of the corresponding kind is installed, the specification form changes:
+
+- **General Info** shows a **Service type** or **Resource type** list with the installed types. The default option,
+  **No service type** or **No resource type**, creates an ordinary specification with the steps described above.
+  Types shown as *unavailable* cannot be selected yet.
+- When you select a type, a new **Service details** or **Resource details** step appears between **General Info** and
+  **Configuration options**. It shows the name of the selected type and the information that the type requires.
+
+![General Info step with the Managed API Access service type selected](images/user/ug-18-service-type.png)
+
+In the details step:
+
+- Fields marked with a red asterisk are required. **Save and continue** stays disabled until they are completed.
+- Fields can be text boxes, multiline text, lists of options, or checkboxes. Some fields have a default value or an
+  example of the expected format.
+- Some types require a file. In that case, the step starts with a **Service file** or **Resource file** field that lists
+  the accepted file types. The file is uploaded when you save the specification.
+
+![Service details step of the Managed API Access type](images/user/ug-18-service-details.png)
+
+![Resource details step of the Dataset Package type, with the required file and its accepted types](images/user/ug-18-resource-details.png)
+
+When you save, the marketplace checks the information against the selected type, which can also apply its own rules.
+If it is not valid, the specification is not saved and an error message explains the problem.
+
+The values you enter are stored in the specification and are kept by the services and resources that customers
+purchase. In **My Inventory**, their details page shows them in a **Plugin information** tab.
+
+When you edit a specification, you can change its type or set it back to **No service type** / **No resource type**.
+This replaces the information of the previous type; the configuration options are kept.
+
+Developers and administrators can find how types are defined and installed in the [Plugins Guide](plugins-guide.md).
 
 ### Manage Product Specifications
 
