@@ -1,8 +1,9 @@
 # User Guide
 
 This guide explains how to use the Business API Ecosystem marketplace with its default **BAE theme** to discover services,
-purchase and manage products, and publish offers as a provider. Instructions and screenshot placeholders use the BAE
-interface and its English labels.
+purchase and manage products, and publish offers as a provider. Instructions and screenshots use the BAE
+interface and its English labels. The screenshots show sample organizations and offers, such as the provider
+*Atlas Cloud Services* and the customer *Northwind Logistics*.
 
 Access to workspaces and actions depends on your permissions and the features enabled by the marketplace operator.
 
@@ -38,7 +39,7 @@ menu before creating offers, submitting requests, or ordering products: those op
 On small screens, open the main menu to access the navigation and account options. Use the appearance selector to
 choose **Light**, **Dark**, or **System** as the display mode.
 
-> **Screenshot placeholder — UG-01:** Signed-in header with the organization name and expanded user menu.
+![User menu of an organization session](images/user/ug-01-user-menu.png)
 
 ## Using Organizations
 
@@ -58,7 +59,7 @@ a specification or offer.
 Marketplace administrators access Administration through their personal session. First switch to your own username,
 then reopen the user menu and select **Administration**. The [Administrator Guide](admin-guide.md) explains that workflow.
 
-> **Screenshot placeholder — UG-02:** Change session menu with an organization and the personal username.
+![Change session menu listing an organization and the personal username](images/user/ug-02-change-session.png)
 
 ## Profile Configuration
 
@@ -77,7 +78,7 @@ Fill in **Name** and **Lastname**, which are required, and optionally provide:
 
 Select **Update** to save the profile.
 
-> **Screenshot placeholder — UG-03:** Personal profile showing the account information and editable fields; mask the access token and personal data.
+![Personal profile with account information and editable fields](images/user/ug-03-personal-profile.png)
 
 ### Organization information and contacts
 
@@ -106,7 +107,9 @@ The **Contact information** table contains the organization's public contacts. T
 Use the row actions to edit or remove a contact, then save the profile with **Update**. Organization details and contacts
 are used on public provider pages and when preparing compliance requests.
 
-> **Screenshot placeholder — UG-04:** Organization profile with logo, description, and contact-information table.
+![Organization profile general information](images/user/ug-04-org-profile.png)
+
+![Organization contact information table and contact medium form](images/user/ug-04-org-contacts.png)
 
 ### Billing addresses
 
@@ -131,7 +134,9 @@ To edit an existing entry, use its edit action, change the fields, and select **
 
 These addresses are also available in checkout and when submitting subscription changes.
 
-> **Screenshot placeholder — UG-05:** Billing-address list and the add/edit form with sample business details.
+![Billing address list](images/user/ug-05-billing-addresses.png)
+
+![Add billing address form](images/user/ug-05-billing-address-form.png)
 
 ### Revenue sharing and external account services
 
@@ -141,7 +146,7 @@ sections, values, and links supplied for the active account.
 **Payment dashboard** opens the connected payment provider's portal. Use it to manage the payment services associated
 with your account. **VC Issuer** opens the configured credential issuer for credential-related tasks.
 
-> **Screenshot placeholder — UG-06:** Provider revenue-sharing information, using sample values.
+![Provider revenue sharing information](images/user/ug-06-revenue-sharing.png)
 
 ## Customer
 
@@ -166,9 +171,11 @@ Open **Browse** → **Providers catalogues** to browse published catalogues. Use
 choose grid or list view, and open a catalogue card. Its page shows the provider's description, country, support contacts,
 and the catalogue's services. Use **Browse services**, the category selector, and the service filters to explore its offers.
 
-> **Screenshot placeholder — UG-07:** Offer results with keyword search, an active category, selected filter values, and grid/list controls.
+![Service search results with category selector and grid/list controls](images/user/ug-07-search.png)
 
-> **Screenshot placeholder — UG-08:** Catalogue page opened through Browse → Providers catalogues, with provider details, support contacts, and services.
+![Providers catalogues list](images/user/ug-08-catalogues.png)
+
+![Provider catalogue page with support contacts](images/user/ug-08-catalogue-page.png)
 
 ### Offering details
 
@@ -186,7 +193,11 @@ to expand longer descriptions, and select attachment actions to open supporting 
 Sign in to acquire an offer. **Add to cart** opens the configuration and pricing drawer. For tailored offers, use
 **Create quote** to send the provider your requirements; see [Quotes](#quotes).
 
-> **Screenshot placeholder — UG-09:** Offer detail page with Overview, Pricing, and Compliance tabs and its acquisition action.
+![Offer details Overview tab](images/user/ug-09-offer-overview.png)
+
+![Offer details Pricing tab](images/user/ug-09-offer-pricing.png)
+
+![Offer details Compliance tab](images/user/ug-09-offer-compliance.png)
 
 ### Create Order
 
@@ -207,7 +218,11 @@ To add an offer to the cart:
 A plan can include several charges, such as a one-time setup charge and a recurring subscription. Review each component
 and its charging period.
 
-> **Screenshot placeholder — UG-10:** Purchase drawer with a price plan, configurable options, usage estimate, terms acceptance, and calculated charges.
+![Purchase drawer with price plan and configuration options](images/user/ug-10-purchase-drawer.png)
+
+![Terms acceptance and calculated charges in the purchase drawer](images/user/ug-10-purchase-drawer-terms.png)
+
+![Shopping cart](images/user/ug-10-cart.png)
 
 Open the header's cart icon to review the cart, or choose **My shopping cart** from the user menu to open checkout.
 Remove any unwanted items before submitting the order.
@@ -224,7 +239,7 @@ At checkout:
 The subsequent fulfillment follows the procurement mode set by the provider. Track the request in **Product Orders**
 and the acquired products in **My inventory**.
 
-> **Screenshot placeholder — UG-11:** Checkout with contact details, selected billing address, order note, and order summary.
+![Checkout with contact, billing address, order note and order summary](images/user/ug-11-checkout.png)
 
 ### Manage Requested Orders
 
@@ -241,7 +256,9 @@ An order can contain items at different stages; review the item states as well a
 Use the notes action to open **Order Notes**. Read the conversation, type a message, and select **Send** to add it to
 the order. Notes include their author and date.
 
-> **Screenshot placeholder — UG-12:** Customer order list with action/status filters and an order-details dialog.
+![Customer product orders list with filters](images/user/ug-12-orders-customer.png)
+
+![Order details dialog](images/user/ug-12-order-details.png)
 
 ### Invoices
 
@@ -251,21 +268,24 @@ and state.
 Use the download action to retrieve an invoice. Open its details to inspect **Applied Billing Rates**, including the
 charge name, description, type, amount, related product, and covered period where present.
 
-> **Screenshot placeholder — UG-13:** Invoice list and Applied Billing Rates details, with sample invoice data.
+![Customer invoices list](images/user/ug-13-invoices.png)
+
+![Applied billing rates of an invoice](images/user/ug-13-invoice-details.png)
 
 ### Manage Acquired Products
 
 Open **My inventory** from the user menu. The workspace contains **Products**, **Services**, and **Resources**.
 
-In **Products**, filter by Created, Active, Suspended, or Terminated to find an acquisition. Open the product name to
-review its description, start date, selected price plan, and configuration. Where provided, the inventory views also show
-the services and resources associated with the product.
+In **Products**, filter by Created, Active, Suspended, or Terminated to find an acquisition, and use the grid/list
+controls to change the presentation. Open the product name to review it: the **Overview** tab shows its description,
+start date, billing account, and selected price plan; **Pricing** shows the plan and configuration; and
+**Services & resources** lists the service and resource instances associated with the product.
 
 For an active product, use **Modify characteristics** to request a change:
 
 1. Open the product card's **Modify characteristics** action.
 2. Review the current configuration and choose the new price plan and option values in the drawer.
-3. Select **Modify Characteristics**.
+3. Accept the terms and conditions, and select **Modify Characteristics**.
 4. Select the billing address for the change and choose **Confirm changes**.
 5. Complete payment if requested, then follow the **Modify** order in **Product Orders**.
 
@@ -275,9 +295,15 @@ selection shown for the termination request. Track the resulting **Delete** orde
 In **Services** and **Resources**, filter the records by their available states and open a record's ID to inspect its
 description and characteristics. These records describe the service or resource instances associated with acquisitions.
 
-> **Screenshot placeholder — UG-14:** Product inventory showing status filters and Modify characteristics / Unsubscribe actions.
+![Product inventory with status tabs and product actions](images/user/ug-14-inventory.png)
 
-> **Screenshot placeholder — UG-15:** Subscription configuration change and billing-address confirmation.
+![Acquired product details](images/user/ug-14-product-details.png)
+
+![Unsubscribe confirmation](images/user/ug-14-unsubscribe-confirmation.png)
+
+![Modify characteristics drawer](images/user/ug-15-modify-characteristics.png)
+
+![Billing address selection to confirm the change](images/user/ug-15-billing-confirmation.png)
 
 ## Seller
 
@@ -311,7 +337,9 @@ A typical publication workflow is:
 Specification validation makes a specification available for use in the marketplace's forms. Compliance verification
 submits evidence for assessment. Offer publication makes the commercial offer available to customers.
 
-> **Screenshot placeholder — UG-16:** My offerings workspace with specification sections, counts, status tabs, and row actions.
+![My offerings workspace with product offers](images/user/ug-16-workspace.png)
+
+![Product specifications list](images/user/ug-16-product-specs.png)
 
 ### Manage Catalogs
 
@@ -329,7 +357,9 @@ Unpublish a published catalogue before deleting it.
 
 When the marketplace uses automatic catalogue assignment, the offering workflow assigns your provider catalogue.
 
-> **Screenshot placeholder — UG-17:** Catalogue list with status tabs and Publish / Unpublish actions, plus the catalogue summary.
+![Catalogue list with the actions menu](images/user/ug-17-catalogues.png)
+
+![Catalogue summary before creation](images/user/ug-17-catalogue-summary.png)
 
 ### Service and resource specifications
 
@@ -344,7 +374,9 @@ Drafts let you return to the work later. Validated service and resource specific
 specification. Use the list's **Draft**, **Validated**, and **Deleted** tabs and its **Edit**, **Validate**, and **Delete**
 actions to manage them.
 
-> **Screenshot placeholder — UG-18:** Service or resource specification form and its draft/validation choice.
+![Service specification General Info](images/user/ug-18-service-spec-general.png)
+
+![Save as draft or validate dialog for a service specification](images/user/ug-18-service-spec-save-dialog.png)
 
 ### Manage Product Specifications
 
@@ -389,9 +421,17 @@ The list also provides **Validate** for drafts and a confirmed **Delete** action
 When leaving a creation form with changes, the dialog offers continuing, discarding changes, or **Leave and save draft**
 when the required information is complete. Confirm the save action before leaving the editor.
 
-> **Screenshot placeholder — UG-19:** Product specification General Info and Product details, including image, attachments, and structured feature entries.
+![Product specification General Info with image](images/user/ug-19-general-info.png)
 
-> **Screenshot placeholder — UG-20:** Product specification editor showing linked specifications, FAQs, and the save/validate dialog.
+![Key features and business benefits in Product details](images/user/ug-19-product-details-features.png)
+
+![Key feature dialog with icon selection](images/user/ug-19-key-feature.png)
+
+![Linking a validated service specification](images/user/ug-20-linked-specs.png)
+
+![FAQs step](images/user/ug-20-faqs.png)
+
+![Save as draft or validate dialog for a product specification](images/user/ug-20-save-dialog.png)
 
 ### Configuration options
 
@@ -418,7 +458,9 @@ For example, a product can define a “Storage” number range from 10 to 1,000 
 and Premium values, and an optional backup feature. An offer can then use these options in a configuration profile or
 price components.
 
-> **Screenshot placeholder — UG-21:** Configuration-option editor with type, optional setting, values, and a numeric range example.
+![Configuration option editor with a number range](images/user/ug-21-configuration-option.png)
+
+![Configuration options of a product specification](images/user/ug-21-configuration-options-list.png)
 
 ### Compliance verification
 
@@ -436,7 +478,9 @@ Use the product specification's **Compliance profile** step to provide evidence 
 After assessment, the offer's **Compliance** tab displays the certification level and available evidence. The displayed
 levels include No level, Baseline, Professional, and Professional+.
 
-> **Screenshot placeholder — UG-22:** Compliance profile with uploaded self-attestation and the validation-request dialog showing evidence and organization details.
+![Compliance profile with self-attestation and additional attachments](images/user/ug-22-compliance-profile.png)
+
+![Request Validation dialog with evidence and organization information](images/user/ug-22-request-validation.png)
 
 ### Dataspace configuration
 
@@ -454,7 +498,11 @@ Complete its dataspace settings:
 For offers based on a DSP-compatible product specification, a **Contract definition** step becomes available. Enable
 **DSP contract definition** and provide the **Access policy** and **Contract policy** JSON supplied for the service.
 
-> **Screenshot placeholder — UG-23:** Dataspace product configuration and the offer's Contract definition step, using sample connection and policy data.
+![DSP compatible option in General Info](images/user/ug-23-dsp-compatible.png)
+
+![Dataspace configuration step](images/user/ug-23-dsp-configuration.png)
+
+![Contract definition step of a DSP offer](images/user/ug-23-contract-definition.png)
 
 ### Pay per use metrics
 
@@ -472,7 +520,11 @@ a metric specification, remove its use from active offers; the confirmation dial
 For example, define a usage specification for a storage service with a “Transferred GB” metric, then select that
 specification and metric in the offer's usage price component.
 
-> **Screenshot placeholder — UG-24:** Pay per use metric editor with General Info, Metrics, and Summary, plus the list's Validate action.
+![Pay per use metrics list with the actions menu](images/user/ug-24-usage-list.png)
+
+![Metrics step of a pay per use metric](images/user/ug-24-usage-metrics.png)
+
+![Pay per use metric summary](images/user/ug-24-usage-summary.png)
 
 ### Manage Product Offerings
 
@@ -506,7 +558,11 @@ and remove any that should not be included.
 
 Continue with the [price plans](#price-plans) and [procurement settings](#procurement-and-external-billing).
 
-> **Screenshot placeholder — UG-25:** Offer editor with General Info, Category, tags, and the Terms & Conditions text/file controls.
+![Offer General Info](images/user/ug-25-offer-general.png)
+
+![Offer category, subcategory and tags](images/user/ug-25-offer-category.png)
+
+![Offer Terms & Conditions text and documents](images/user/ug-25-offer-terms.png)
 
 ### Price plans
 
@@ -548,9 +604,17 @@ Values already used by a price component remain available to that component.
 
 Use the plan's actions menu to **Edit** or **Delete** it. Save the offer after completing changes to its plans.
 
-> **Screenshot placeholder — UG-26:** Price plans step showing Free, Tailored pricing, and Online paid price, with Standard/Flex plan selection.
+![Price plans step with the pricing options](images/user/ug-26-price-plans-step.png)
 
-> **Screenshot placeholder — UG-27:** Paid-plan editor with relevant options, configuration profile, currency, and price components.
+![Standard or Flex plan selection](images/user/ug-26-plan-type.png)
+
+![Price plans of an offer](images/user/ug-26-price-plans-list.png)
+
+![Paid price plan editor](images/user/ug-27-plan-editor.png)
+
+![Choose Options dialog](images/user/ug-27-choose-options.png)
+
+![Set configuration profile dialog of a Standard plan](images/user/ug-27-configuration-profile.png)
 
 ### Price components and tiers
 
@@ -584,9 +648,11 @@ Select **Save price component**. Use the component's actions menu to edit or del
 The editor identifies uncovered ranges and invalid intervals. Review the tier table before saving the component and
 then save the price plan.
 
-> **Screenshot placeholder — UG-28:** Price-component editor showing a recurring or usage charge and discount settings.
+![Recurring price component with a discount](images/user/ug-28-price-component.png)
 
-> **Screenshot placeholder — UG-29:** Flex component with range tiers, minimum/maximum controls, and complete range coverage.
+![Tier form for a range configuration option](images/user/ug-29-tier-form.png)
+
+![Tier list covering the configuration range](images/user/ug-29-tiers.png)
 
 ### Procurement and external billing
 
@@ -605,7 +671,9 @@ provides **Check the payment gateway here** when the provider portal is availabl
 If the offer uses an external billing service, select **Set external billing** and enter its **External billing engine URL**.
 Use the service endpoint supplied for that offer's billing integration.
 
-> **Screenshot placeholder — UG-30:** Procurement Mode selector, external billing URL, and payment-provider link.
+![Procurement modes](images/user/ug-30-procurement-modes.png)
+
+![Automatic procurement with an external billing engine](images/user/ug-30-procurement.png)
 
 ### Preview, drafts, and publication
 
@@ -634,9 +702,13 @@ When leaving a new offer with changes, choose **Continue editing**, **Discard ch
 Saving a draft requires an offer name, selected product specification, and a catalogue where the catalogue selector is
 required. Return through **Draft** to finish the offer.
 
-> **Screenshot placeholder — UG-31:** Offer preview with Product details / Card preview tabs and confirmation actions.
+![Offer preview, Product details tab](images/user/ug-31-preview-details.png)
 
-> **Screenshot placeholder — UG-32:** Product offers list showing Draft, Published, Retired, and Deleted tabs, status badges, and publication actions.
+![Offer preview, Card preview tab](images/user/ug-31-preview-card.png)
+
+![Confirm & publish dialog](images/user/ug-31-confirm-publish.png)
+
+![Product offers list with tabs and the actions menu of a published offer](images/user/ug-32-offers-actions.png)
 
 ### Manage Received Orders
 
@@ -656,7 +728,13 @@ request acquires a product, changes its configuration, or terminates a subscript
 Open **Product Orders** → **Invoices** → **As Provider** to review customer invoices. You can inspect their applied
 billing rates, download an invoice, and edit its invoice number with the row's edit/save actions.
 
-> **Screenshot placeholder — UG-33:** Provider order details with item-state actions, confirmation dialog, and order notes.
+![Provider product orders list](images/user/ug-33-orders-provider.png)
+
+![Provider order details with item actions](images/user/ug-33-order-details.png)
+
+![Order item state change confirmation](images/user/ug-33-confirm-action.png)
+
+![Order notes](images/user/ug-33-order-notes.png)
 
 ## Quotes
 
@@ -676,7 +754,9 @@ Quotes support services whose scope and price need to be agreed with the custome
 Use **Filter by status** to find a request and **Refresh** to reload the dashboard. The rows identify the request date,
 other party, product, and current status.
 
-> **Screenshot placeholder — UG-34:** Request Quote form and customer tailored-offerings dashboard.
+![Request Quote form](images/user/ug-34-request-quote.png)
+
+![Tailored offerings dashboard, As Customer](images/user/ug-34-quotes-customer.png)
 
 ### Negotiate and accept a proposal
 
@@ -698,14 +778,23 @@ The tailored-offer workflow is:
 The dashboard describes the successive stages as request sent/received, request accepted, offering submitted,
 and offering accepted. Use the state explanation in **Details** to see the next action for your role.
 
-> **Screenshot placeholder — UG-35:** Quote details showing expected date, proposal PDF, role-specific acceptance action, and Chat.
+![Tailored offerings dashboard, As Provider](images/user/ug-35-quotes-provider.png)
+
+![Quote accepted by the provider with expected date and PDF upload](images/user/ug-35-provider-accepted.png)
+
+![Proposal submitted to the customer](images/user/ug-35-proposal-uploaded.png)
+
+![Customer accepting the proposal](images/user/ug-35-customer-accept-action.png)
+
+![Quote chat](images/user/ug-35-chat.png)
 
 ### Create the agreed customer-specific offer
 
-As the provider, open the accepted quote's **Details** and select **Create Offer**. The marketplace opens the offer
-workflow for the agreed product and customer.
+As the provider, open the accepted quote's **Details** and select **Create Offer**. The marketplace opens the
+**Create product offer** workflow for the agreed product, with the steps **Party Info**, **Price Plans**,
+**Procurement Mode**, and **Summary**.
 
-1. Review the selected customer in the first step.
+1. In **Party Info**, select the customer organization the exclusive offer is for. Use the search box to find it.
 2. In **Price plans**, choose **Free** or **Online paid price** for the agreed offer. For online pricing, add a plan
    with its name and description, and define its price components and any configuration profile.
 3. Select the **Procurement Mode** and any external billing connection.
@@ -718,7 +807,11 @@ The customer-specific pricing editor uses drawers for the plan, its configuratio
 Use **Add Tier Pricing** for range-based pricing, then save the plan before advancing to procurement. The pricing type
 is shared by the plans in this offer; choose it before adding plans.
 
-> **Screenshot placeholder — UG-36:** Customer-specific offer summary identifying the customer, agreed price plans, and procurement settings.
+![Create Offer action of an accepted quote](images/user/ug-36-create-offer-action.png)
+
+![Party Info step of the customer-specific offer](images/user/ug-36-party.png)
+
+![Summary of the exclusive offer for the customer](images/user/ug-36-summary.png)
 
 ## Tenders
 
@@ -742,9 +835,13 @@ In **As Buyer**, select **Create Tender**:
 Saving the title creates a tender you can continue preparing. Before submission, use **Edit** on the dashboard to
 complete the tender, replace its request document, or adjust its provider list.
 
-> **Screenshot placeholder — UG-37:** Tender creation with title, date fields, and the required PDF request.
+![Tender title, dates and PDF request](images/user/ug-37-create-tender.png)
 
-> **Screenshot placeholder — UG-38:** Tender provider selection with filters, selected candidates, invited providers, and Submit Tender.
+![Provider selection with filters](images/user/ug-38-select-providers.png)
+
+![Already invited providers](images/user/ug-38-invited-providers.png)
+
+![Finalize tender confirmation](images/user/ug-38-submit-confirm.png)
 
 ### Follow responses and select an offer
 
@@ -772,25 +869,23 @@ can then use **Create Offer** to prepare the customer-specific offer.
 Use **Cancel Tender** in the tender's details to cancel the tender and its related requests; review the confirmation
 before proceeding.
 
-> **Screenshot placeholder — UG-39:** Buyer tender dashboard expanded to show provider responses, attachments, chat, and offer selection.
+![Buyer tender dashboard with related provider quotes](images/user/ug-39-tender-expanded.png)
+
+![Provider tenders dashboard](images/user/ug-39-tenders-provider.png)
+
+![Tender invitation details with Accept Invite](images/user/ug-39-provider-invite-actions.png)
 
 ## Analytics and support
 
-When **Analytics** is available in the user menu, open it to view **Business Insights**, which presents the configured
-marketplace business dashboard. Use the dashboard's own controls to explore its data. **Open Superset** opens the
-reporting service in a separate tab where available.
+When **Analytics** is available in the user menu, open it to view the **Analytics Dashboard**. Its **Business Insights**
+tab presents the configured marketplace business dashboard, and **Usage Monitor** presents platform usage monitoring.
+Use each dashboard's own controls to explore its data. **Open Superset** opens the reporting service in a separate tab
+where available. A tab shows **No dashboard configured** until the operator configures its dashboard; see the
+[Administrator Guide](admin-guide.md).
 
-> **Screenshot placeholder — UG-40:** Analytics Business Insights dashboard with its available report controls.
+![Analytics dashboard with Business Insights and Usage Monitor tabs](images/user/ug-40-analytics.png)
 
-Select **Blog** in the header to read published articles. The **News & Events** and **FAQ** pages are accessible at
-`/news` and `/faq`. Open an article to read its full content. Provider pages also list the organization's support contacts.
+Select **Blog** in the header to read published articles. Open an article to read its full content.
 
-Open **Knowledge Base** or **Ticketing System** from the user menu for documentation and support. To share your
-experience with the marketplace, select **Feedback** in the page footer, choose a rating, enter your comments, and send
-the feedback.
-
-The **Contact us** form is accessible at `/contact-us`. It includes support type, first name, last name, email,
-organization, role in the organization, and message. Complete the required fields and privacy/terms acceptance,
-optionally choose marketing communications, and submit the form.
-
-> **Screenshot placeholder — UG-41:** BAE footer Feedback action and feedback dialog; a second image shows the /contact-us form and submission confirmation, using sample details.
+For questions about a service, open the provider's page from the offer details or its catalogue. Use the provider's
+**Support & Contact** information to contact the organization.
