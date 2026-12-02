@@ -1,204 +1,213 @@
-version: '3'
+# Reference deployment of the Business API Ecosystem with Docker Compose.
+# See doc/installation-administration-guide.md for its use. Set the values in .env (see .env.example).
+name: bae
+
 services:
-    elasticsearch:
-        image: docker.elastic.co/elasticsearch/elasticsearch:7.9.1
-        environment:
-            - discovery.type=single-node
-        ports:
-            - "127.0.0.1:9200:9200"
-        networks:
-            main:
+  # ----- Databases -----
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
 
-    mongo:
-        image: mongo:4.4
-        restart: always
-        networks:
-            main:
-        volumes:
-            - ./mongo-data:/data/db
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ngb
+      POSTGRES_PASSWORD: ngb
+      POSTGRES_DB: ngb
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
 
-    mysql:
-        image: mysql:5.7
-        restart: always
-        volumes:
-            - ./mysql-data:/var/lib/mysql
-        networks:
-            main:
-        environment:
-            - MYSQL_ROOT_PASSWORD=my-secret-pw
-            - MYSQL_DATABASE=RSS
+  # ----- NGSI-LD broker and TM Forum APIs -----
+  scorpio:
+    image: scorpiobroker/all-in-one-runner:java-6.0.1
+    restart: unless-stopped
+    environment:
+      DBHOST: postgres
+    depends_on:
+      - postgres
 
-    charging:
-        image: fiware/biz-ecosystem-charging-backend:v8.1.0
-        links:
-            - mongo
-        depends_on:
-            - mongo
-        networks:
-            main:
-                aliases:
-                    - charging.docker
-        ports:
-            - 8006:8006
-        volumes:
-            - ./charging-bills:/business-ecosystem-charging-backend/src/media/bills
-            - ./charging-assets:/business-ecosystem-charging-backend/src/media/assets
-            - ./charging-plugins:/business-ecosystem-charging-backend/src/plugins
-            - ./charging-inst-plugins:/business-ecosystem-charging-backend/src/wstore/asset_manager/resource_plugins/plugins
-        environment:
-          - BAE_CB_PAYMENT_METHOD=None  # paypal or None (testing mode payment disconected)
-          # - BAE_CB_PAYPAL_CLIENT_ID=client_id
-          # - BAE_CB_PAYPAL_CLIENT_SECRET=client_secret
+  tmf:
+    image: quay.io/fiware/tmforum-all-in-one:${TMF_VERSION:-2.2.1}
+    restart: unless-stopped
+    environment:
+      MICRONAUT_SERVER_PORT: 8632
+      MICRONAUT_ENVIRONMENTS: scorpio,in-memory
+      MICRONAUT_HTTP_SERVICES_NGSI_URL: http://scorpio:9090
+      MICRONAUT_HTTP_SERVICES_NGSI_PATH: ngsi-ld/v1
+      MICRONAUT_HTTP_SERVICES_NGSI_READ_TIMEOUT: 30s
+      GENERAL_SERVER_HOST: http://tmf:8632
+      GENERAL_NGSILD_OR_QUERY_VALUE: "|"
+      GENERAL_NGSILD_OR_QUERY_KEY: "|"
+      GENERAL_INCLUDE_ATTRIBUTE_IN_LIST: "true"
+      GENERAL_ENCLOSE_QUERY: "true"
+      API_EXTENSION_ENABLED: "true"
+    depends_on:
+      - scorpio
 
-          # ----- Database configuration ------
-          - BAE_CB_MONGO_SERVER=mongo
-          - BAE_CB_MONGO_PORT=27017
-          - BAE_CB_MONGO_DB=charging_db
-          # - BAE_CB_MONGO_USER=user
-          # - BAE_CB_MONGO_PASS=passwd
+  # ----- Identity provider (FIWARE Keyrock) -----
+  idm-mysql:
+    image: mysql:5.7
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${IDM_DB_PASSWORD}
+    volumes:
+      - idm-mysql-data:/var/lib/mysql
 
-          # ----- Roles Configuration -----
-          - BAE_LP_OAUTH2_ADMIN_ROLE=admin
-          - BAE_LP_OAUTH2_SELLER_ROLE=seller
-          - BAE_LP_OAUTH2_CUSTOMER_ROLE=customer
+  idm:
+    image: fiware/idm:7.9.1
+    restart: unless-stopped
+    ports:
+      - "${IDM_PORT:-3000}:3000"
+    networks:
+      default:
+        aliases:
+          - idm.docker
+    environment:
+      IDM_DB_HOST: idm-mysql
+      IDM_DB_USER: root
+      IDM_DB_PASS: ${IDM_DB_PASSWORD}
+      IDM_ADMIN_USER: admin
+      IDM_ADMIN_EMAIL: ${IDM_ADMIN_EMAIL}
+      IDM_ADMIN_PASS: ${IDM_ADMIN_PASSWORD}
+    depends_on:
+      - idm-mysql
 
-          # ----- Email configuration ------
-          - BAE_CB_EMAIL=charging@email.com
-          # - BAE_CB_EMAIL_USER=user
-          # - BAE_CB_EMAIL_PASS=pass
-          # - BAE_CB_EMAIL_SMTP_SERVER=smtp.server.com
-          # - BAE_CB_EMAIL_SMTP_PORT=587
+  # ----- Business API Ecosystem -----
+  charging:
+    image: fiware/biz-ecosystem-charging-backend:${CHARGING_VERSION:-12.0.0}
+    restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - charging.docker
+    volumes:
+      - charging-media:/opt/business-ecosystem-charging-backend/src/media
+      - charging-plugins:/opt/business-ecosystem-charging-backend/src/wstore/asset_manager/resource_plugins/plugins
+    environment:
+      BAE_CB_MONGO_SERVER: mongo
+      BAE_CB_MONGO_PORT: 27017
+      BAE_CB_MONGO_DB: charging_db
 
-          - BAE_CB_VERIFY_REQUESTS=True  # Whether or not the BAE validates SSL certificates on requests to external components 
+      BAE_SERVICE_HOST: ${BAE_PUBLIC_URL}/
+      BAE_CB_LOCAL_SITE: http://charging.docker:8006/
+      BAE_CB_AUTHORIZE_SERVICE: http://proxy.docker:8004/authorizeService/apiKeys
 
-          # ----- Site configuration -----
-          - BAE_SERVICE_HOST=http://proxy.docker:8004/  # External URL used to access the BAE
-          - BAE_CB_LOCAL_SITE=http://charging.docker:8006/  # Local URL of the charging backend
+      BAE_CB_CATALOG: http://tmf:8632/tmf-api/productCatalogManagement/v4
+      BAE_CB_RESOURCE_CATALOG: http://tmf:8632/tmf-api/resourceCatalog/v4
+      BAE_CB_SERVICE_CATALOG: http://tmf:8632/tmf-api/serviceCatalogManagement/v4
+      BAE_CB_INVENTORY: http://tmf:8632/tmf-api/productInventory/v4
+      BAE_CB_RESOURCE_INVENTORY: http://tmf:8632/tmf-api/resourceInventoryManagement/v4
+      BAE_CB_SERVICE_INVENTORY: http://tmf:8632/tmf-api/serviceInventory/v4
+      BAE_CB_PARTY: http://tmf:8632/tmf-api/party/v4
+      BAE_CB_ORDERING: http://tmf:8632/tmf-api/productOrderingManagement/v4
+      BAE_CB_BILLING: http://tmf:8632/tmf-api/accountManagement/v4
+      BAE_CB_CUSTOMER_BILL: http://tmf:8632/tmf-api/customerBillManagement/v4
+      BAE_CB_USAGE: http://tmf:8632/tmf-api/usageManagement/v4
 
-          # ----- APIs Conection config -----
-          - BAE_CB_CATALOG=http://apis.docker:8080/DSProductCatalog
-          - BAE_CB_INVENTORY=http://apis.docker:8080/DSProductInventory
-          - BAE_CB_ORDERING=http://apis.docker:8080/DSProductOrdering
-          - BAE_CB_BILLING=http://apis.docker:8080/DSBillingManagement
-          - BAE_CB_RSS=http://rss.docker:8080/DSRevenueSharing
-          - BAE_CB_USAGE=http://apis.docker:8080/DSUsageManagement
-          - BAE_CB_AUTHORIZE_SERVICE=http://proxy.docker:8004/authorizeService/apiKeys
+      BAE_LP_OAUTH2_ADMIN_ROLE: admin
+      BAE_LP_OAUTH2_SELLER_ROLE: seller
+      BAE_LP_OAUTH2_CUSTOMER_ROLE: customer
 
-    proxy:
-        image: fiware/biz-ecosystem-logic-proxy:v8.1.0
-        links:
-            - mongo
-            - elasticsearch
-        depends_on:
-            - mongo
-            - elasticsearch
-        networks:
-            main:
-                aliases:
-                    - proxy.docker
-        ports:
-            - 8004:8004
-        volumes:
-            - ./proxy-themes:/business-ecosystem-logic-proxy/themes
-            - ./proxy-static:/business-ecosystem-logic-proxy/static
-            - ./proxy-locales:/business-ecosystem-logic-proxy/locales
-        environment:
-            - NODE_ENV=development  # Deployment in development or in production
-            - COLLECT=True  # Execute the collect static command on startup
+      BAE_CB_BILLING_ENGINE: local
+      BAE_CB_PAYMENT_METHOD: "None"
+    depends_on:
+      - mongo
+      - tmf
 
-            - BAE_LP_PORT=8004  # Port where the node service is going to run in the container
-            - BAE_LP_HOST=proxy.docker  # Host where the node service if going to run in the container
-            # - BAE_SERVICE_HOST=https://store.lab.fiware.org/  # If provided, this URL specifies the actual URL that is used to access the BAE, when the component is proxied (e.g Apache)
-            # - BAE_LP_HTTPS_ENABLED=true  # If provided specifies whether the service is running in HTTPS, default: false
-            # - BAE_LP_HTTPS_CERT=cert/cert.crt  # Certificate for the SSL configuration (when HTTPS enabled is true)
-            # - BAE_LP_HTTPS_CA=cert/ca.crt  # CA certificate for the SSL configuration (when HTTPS enabled is true)
-            # - BAE_LP_HTTPS_KEY=cert/key.key  # Key sfile for the SSL configuration (when HTTPS enabled is true)
-            # - BAE_LP_HTTPS_PORT=443  # Port where the service runs when SSL is enabled (when HTTPS enabled is true)
+  proxy:
+    image: fiware/biz-ecosystem-logic-proxy:${PROXY_VERSION:-12.0.0}
+    restart: unless-stopped
+    ports:
+      - "${BAE_PORT:-8004}:8004"
+    networks:
+      default:
+        aliases:
+          - proxy.docker
+    environment:
+      NODE_ENV: production
+      COLLECT: "False"
+      BAE_LP_PORT: 8004
+      BAE_LP_HOST: 0.0.0.0
+      BAE_SERVICE_HOST: ${BAE_PUBLIC_URL}/
+      BAE_LP_EXTERNAL_PORTAL: ${BAE_PUBLIC_URL}
+      BAE_LP_THEME: BAE
 
-            # ------ OAUTH2 Config ------
-            - BAE_LP_OAUTH2_SERVER=http://idm.docker:3000  # URL of the FIWARE IDM used for user authentication
-            - BAE_LP_OAUTH2_CLIENT_ID=f0ab257d-7456-41e8-bb0a-002148ac0217  # OAuth2 Client ID of the BAE applicaiton
-            - BAE_LP_OAUTH2_CLIENT_SECRET=d5ea8cce-08ea-4cb2-8379-66bb35020cee  # OAuth Client Secret of the BAE application
-            - BAE_LP_OAUTH2_CALLBACK=http://proxy.docker:8004/auth/fiware/callback  # Callback URL for receiving the access tokens
-            - BAE_LP_OAUTH2_ADMIN_ROLE=admin  # Role defined in the IDM client app for admins of the BAE 
-            - BAE_LP_OAUTH2_SELLER_ROLE=seller  # Role defined in the IDM client app for sellers of the BAE 
-            - BAE_LP_OAUTH2_CUSTOMER_ROLE=customer  # Role defined in the IDM client app for customers of the BAE 
-            - BAE_LP_OAUTH2_ORG_ADMIN_ROLE=orgAdmin  # Role defined in the IDM client app for organization admins of the BAE 
-            - BAE_LP_OAUTH2_IS_LEGACY=false  # Whether the used FIWARE IDM is version 6 or lower
+      BAE_LP_MONGO_SERVER: mongo
+      BAE_LP_MONGO_PORT: 27017
+      BAE_LP_MONGO_DB: belp_db
 
-            # - BAE_LP_THEME=theme  # If provided custom theme to be used by the web site, it must be included in themes volume
+      BAE_LP_OAUTH2_PROVIDER: fiware
+      BAE_LP_OAUTH2_SERVER: ${IDM_PUBLIC_URL}
+      BAE_LP_OAUTH2_CLIENT_ID: ${OAUTH2_CLIENT_ID}
+      BAE_LP_OAUTH2_CLIENT_SECRET: ${OAUTH2_CLIENT_SECRET}
+      BAE_LP_OAUTH2_CALLBACK: ${BAE_PUBLIC_URL}/auth/fiware/callback
+      BAE_LP_OIDC_KEY: ${OIDC_KEY}
+      BAE_LP_OAUTH2_ADMIN_ROLE: admin
+      BAE_LP_OAUTH2_SELLER_ROLE: seller
+      BAE_LP_OAUTH2_CUSTOMER_ROLE: customer
+      BAE_LP_OAUTH2_ORG_ADMIN_ROLE: orgAdmin
 
-            # ----- Mongo Config ------
-            # - BAE_LP_MONGO_USER=user
-            # - BAE_LP_MONGO_PASS=pass
-            - BAE_LP_MONGO_SERVER=mongo
-            - BAE_LP_MONGO_PORT=27017
-            - BAE_LP_MONGO_DB=belp
+      BAE_LP_ENDPOINT_CATALOG_HOST: tmf
+      BAE_LP_ENDPOINT_CATALOG_PORT: 8632
+      BAE_LP_ENDPOINT_CATALOG_PATH: /tmf-api/productCatalogManagement/v4
+      BAE_LP_ENDPOINT_RESOURCE_HOST: tmf
+      BAE_LP_ENDPOINT_RESOURCE_PORT: 8632
+      BAE_LP_ENDPOINT_RESOURCE_PATH: /tmf-api/resourceCatalog/v4
+      BAE_LP_ENDPOINT_SERVICE_HOST: tmf
+      BAE_LP_ENDPOINT_SERVICE_PORT: 8632
+      BAE_LP_ENDPOINT_SERVICE_PATH: /tmf-api/serviceCatalogManagement/v4
+      BAE_LP_ENDPOINT_INVENTORY_HOST: tmf
+      BAE_LP_ENDPOINT_INVENTORY_PORT: 8632
+      BAE_LP_ENDPOINT_INVENTORY_PATH: /tmf-api/productInventory/v4
+      BAE_LP_ENDPOINT_RESOURCE_INVENTORY_HOST: tmf
+      BAE_LP_ENDPOINT_RESOURCE_INVENTORY_PORT: 8632
+      BAE_LP_ENDPOINT_RESOURCE_INVENTORY_PATH: /tmf-api/resourceInventoryManagement/v4
+      BAE_LP_ENDPOINT_SERVICE_INVENTORY_HOST: tmf
+      BAE_LP_ENDPOINT_SERVICE_INVENTORY_PORT: 8632
+      BAE_LP_ENDPOINT_SERVICE_INVENTORY_PATH: /tmf-api/serviceInventory/v4
+      BAE_LP_ENDPOINT_PARTY_HOST: tmf
+      BAE_LP_ENDPOINT_PARTY_PORT: 8632
+      BAE_LP_ENDPOINT_PARTY_PATH: /tmf-api/party/v4
+      BAE_LP_ENDPOINT_ORDERING_HOST: tmf
+      BAE_LP_ENDPOINT_ORDERING_PORT: 8632
+      BAE_LP_ENDPOINT_ORDERING_PATH: /tmf-api/productOrderingManagement/v4
+      BAE_LP_ENDPOINT_BILLING_HOST: tmf
+      BAE_LP_ENDPOINT_BILLING_PORT: 8632
+      BAE_LP_ENDPOINT_BILLING_PATH: /tmf-api/accountManagement/v4
+      BAE_LP_ENDPOINT_CUSTOMER_BILL_HOST: tmf
+      BAE_LP_ENDPOINT_CUSTOMER_BILL_PORT: 8632
+      BAE_LP_ENDPOINT_CUSTOMER_BILL_PATH: /tmf-api/customerBillManagement/v4
+      BAE_LP_ENDPOINT_USAGE_HOST: tmf
+      BAE_LP_ENDPOINT_USAGE_PORT: 8632
+      BAE_LP_ENDPOINT_USAGE_PATH: /tmf-api/usageManagement/v4
+      BAE_LP_ENDPOINT_CUSTOMER_HOST: tmf
+      BAE_LP_ENDPOINT_CUSTOMER_PORT: 8632
+      BAE_LP_ENDPOINT_CUSTOMER_PATH: /tmf-api/customerManagement/v4
+      BAE_LP_ENDPOINT_DOCUMENT_HOST: tmf
+      BAE_LP_ENDPOINT_DOCUMENT_PORT: 8632
+      BAE_LP_ENDPOINT_DOCUMENT_PATH: /tmf-api/documentManagement/v4
+      BAE_LP_ENDPOINT_CHARGING_HOST: charging.docker
+      BAE_LP_ENDPOINT_CHARGING_PORT: 8006
+      BAE_LP_ENDPOINT_RSS_HOST: charging.docker
+      BAE_LP_ENDPOINT_RSS_PORT: 8006
+      BAE_LP_BILLING_ENGINE_URL: http://charging.docker:8006/charging/api/orderManagement/orders/preview/
 
-            - BAE_LP_REVENUE_MODEL=30  # Default market owner precentage for Revenue Sharing models
-            - BAE_LP_TAX_RATE=20  # Tax rate applied to offers in the marketplace
+      # Disabled until their services are deployed
+      BAE_LP_QUOTE_ENABLED: "false"
+      BAE_LP_TENDERING_ENABLED: "false"
+      BAE_LP_ANALYTICS_ENABLED: "false"
+      BAE_LP_SEARCH_URL: ""
+    depends_on:
+      - mongo
+      - tmf
+      - charging
 
-            # ----- Indexing engine  -------
-            - BAE_LP_INDEX_ENGINE=elasticsearch   # Indexig engine: elasticsearch or local
-            - BAE_LP_INDEX_URL=elasticsearch:9200  # URL of elasticsearch
-            - BAE_LP_INDEX_API_VERSION=7  # API version of elasticsearch
-
-            # ----- APIs Configuration -----
-            # If provided, it supports configuring the contection to the different APIs managed by the logic proxy, by default
-            # apis.docker, charging.docker and rss.docker domains are configured
-            # - BAE_LP_ENDPOINT_CATALOG_PATH=DSProductCatalog
-            # - BAE_LP_ENDPOINT_CATALOG_PORT=8080
-            # - BAE_LP_ENDPOINT_CATALOG_HOST=apis.docker
-            # - BAE_LP_ENDPOINT_CATALOG_SECURED=false
-            # ...
-
-    apis:
-        image: fiware/biz-ecosystem-apis:v8.1.0
-        restart: always
-        ports:
-            - 4848:4848
-            - 8080:8080
-        links:
-            - mysql
-        depends_on:
-            - mysql
-        networks:
-            main:
-                aliases:
-                    - apis.docker
-        # volumes:
-        #    - ./apis-conf:/etc/default/tmf/  # Used if not configured by environment
-        environment:
-            - BAE_SERVICE_HOST=http://proxy.docker:8004/
-            - MYSQL_ROOT_PASSWORD=my-secret-pw
-            - MYSQL_HOST=mysql
-
-    rss:
-        image: fiware/biz-ecosystem-rss:v8.0.0
-        restart: always
-        ports:
-            - 9999:8080
-            - 4444:4848
-            - 1111:8181
-        links:
-            - mysql
-        depends_on:
-            - mysql
-        networks:
-            main:
-                aliases:
-                    - rss.docker
-        # volumes:
-        #    - ./rss-conf:/etc/default/rss  # Used if not configured by environment
-        environment:
-            - BAE_RSS_DATABASE_URL=jdbc:mysql://mysql:3306/RSS
-            - BAE_RSS_DATABASE_USERNAME=root
-            - BAE_RSS_DATABASE_PASSWORD=my-secret-pw
-            - BAE_RSS_DATABASE_DRIVERCLASSNAME=com.mysql.jdbc.Driver
-            - BAE_RSS_OAUTH_CONFIG_GRANTEDROLE=admin
-            - BAE_RSS_OAUTH_CONFIG_SELLERROLE=seller
-            - BAE_RSS_OAUTH_CONFIG_AGGREGATORROLE=Aggregator
-
-networks:
-    main:
-        external: true
+volumes:
+  mongo-data:
+  postgres-data:
+  idm-mysql-data:
+  charging-media:
+  charging-plugins:

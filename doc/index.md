@@ -15,7 +15,12 @@ In particular, the Business API Ecosystem is made of the following components:
 - *Business Ecosystem Charging Backend*: Is the component in charge of processing the different pricing models, the accounting information, and the revenue sharing reports. With this information, the Business Ecosystem Charging Backend is able to calculate amounts to be charged, charge customers, and pay sellers.
 - *Business Ecosystem Logic Proxy*: Acts as the endpoint for accessing the Business API Ecosystem. On the one hand, it orchestrates the APIs validating user requests, including authentication, authorization, and the content of the request from a business logic point of view. On the other hand, it serves a web portal that can be used to interact with the system.
 
-Use the component versions listed in the project's [stack definition](https://github.com/FIWARE-TMForum/Business-API-Ecosystem/blob/master/stack.yaml) when deploying the documented stack. Feedback, corrections, and documentation requests can be submitted through [GitHub Issues](https://github.com/FIWARE-TMForum/Business-API-Ecosystem/issues/new).
+<!-- stack-versions:start -->
+This documentation describes the release `2026.12.01` of the Business API Ecosystem: the Logic Proxy 12.0.0
+(with the BAE Frontend 3.0.0), the Charging Backend 12.0.0, and the TM Forum APIs 2.2.1.
+<!-- stack-versions:end -->
+
+Feedback, corrections, and documentation requests can be submitted through [GitHub Issues](https://github.com/FIWARE-TMForum/Business-API-Ecosystem/issues/new).
 
 ## Index
 

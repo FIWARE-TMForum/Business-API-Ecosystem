@@ -1,334 +1,358 @@
 # Installation and Administration Guide
 
-This guide covers deployment of the Business API Ecosystem (BAE). Select compatible component versions from the
-project's [stack definition](https://github.com/FIWARE-TMForum/Business-API-Ecosystem/blob/master/stack.yaml).
-The TM Forum APIs are provided by [FIWARE/tmforum-api](https://github.com/FIWARE/tmforum-api), which supports
-individual API services and an all-in-one application backed by an NGSI-LD broker.
+This guide explains how to deploy the Business API Ecosystem (BAE) with Docker, Docker Compose, or Kubernetes. All
+components are distributed as container images; use them for development environments as well as for production.
 
-## Installation with Docker
+The configuration of each component is described in the [Configuration Guide](configuration-guide.md), and the
+settings managed through the web interface in the [Administrator Guide](admin-guide.md).
 
-The installation with Docker requires the following:
+<!-- stack-versions:start -->
+(component-versions)=
+## Component versions
 
-- [Docker](https://docs.docker.com/engine/install/)
-- [Docker Compose](https://docs.docker.com/compose/install/)
+This guide and the reference deployment files use the versions of the release `2026.12.01`, generated from the
+project's [stack definition](https://github.com/FIWARE-TMForum/Business-API-Ecosystem/blob/master/stack.yaml):
 
-As stated, the Business API Ecosystem is made up of a set of different components which work jointly in order to provide
-the functionality. In this regard the following images have been defined:
+| Component | Version | Image |
+| --- | --- | --- |
+| Logic Proxy | 12.0.0 | `fiware/biz-ecosystem-logic-proxy:12.0.0` |
+| BAE Frontend | 3.0.0 | Included in the Logic Proxy image |
+| Charging Backend | 12.0.0 | `fiware/biz-ecosystem-charging-backend:12.0.0` |
+| TM Forum APIs | 2.2.1 | `quay.io/fiware/tmforum-all-in-one:2.2.1` |
+<!-- stack-versions:end -->
 
-- `quay.io/fiware/tmforum-all-in-one`: Includes the TM Forum APIs in one service. Individual API images use the name `quay.io/fiware/tmforum-<module>`, such as `quay.io/fiware/tmforum-product-catalog`. Select the tag corresponding to the stack's `apis` version.
-- `fiware/biz-ecosystem-charging-backend`: This image includes the Charging Backend component and can be found in [Docker Hub](https://hub.docker.com/r/fiware/biz-ecosystem-charging-backend/)
-- `fiware/biz-ecosystem-logic-proxy`: This image includes the Logic Proxy component and can be found in [Docker Hub](https://hub.docker.com/r/fiware/biz-ecosystem-logic-proxy/)
+## Architecture
 
-### TM Forum API deployment with Docker Compose
+A marketplace deployment is made of the following services:
 
-Include the API service and an NGSI-LD broker in the deployment network. The broker needs its own persistence;
-follow the deployment instructions for the selected broker, such as Orion-LD or Scorpio.
-The following service definition illustrates an all-in-one API connected to an Orion-LD service named `orion-ld`
-on an existing Docker network named `bae`:
+| Service | Image | Purpose |
+| --- | --- | --- |
+| Logic Proxy | `fiware/biz-ecosystem-logic-proxy` | Entry point of the marketplace. It serves the web frontend, authenticates users, and validates and forwards the requests to the other services. |
+| Charging Backend | `fiware/biz-ecosystem-charging-backend` | Pricing, billing, payments, usage accounting, uploaded files, notifications, and plugins. |
+| TM Forum APIs | `quay.io/fiware/tmforum-all-in-one`, or one `quay.io/fiware/tmforum-<module>` image per API | Catalogs, inventories, orders, parties, bills, usage, quotes, and documents, stored in an NGSI-LD broker. |
+| NGSI-LD broker | For example, `scorpiobroker/all-in-one-runner` with PostgreSQL, or Orion-LD with MongoDB | Storage of the TM Forum entities. |
+| MongoDB | `mongo` | Databases of the Logic Proxy and the Charging Backend. |
+| Identity provider | For example, `fiware/idm` (Keyrock) or Keycloak | User login and roles. |
 
-```yaml
-services:
-  tmf:
-    image: quay.io/fiware/tmforum-all-in-one:2.2.1
-    ports:
-      - "8632:8632"
-    environment:
-      MICRONAUT_ENVIRONMENTS: in-memory,orion-ld
-      MICRONAUT_HTTP_SERVICES_NGSI_URL: http://orion-ld:1026
-      MICRONAUT_HTTP_SERVICES_NGSI_PATH: ngsi-ld/v1
-      MICRONAUT_HTTP_SERVICES_NGSI_READ_TIMEOUT: 30s
-      GENERAL_SERVER_HOST: http://tmf:8632
-      API_EXTENSION_ENABLED: "true"
-    networks:
-      - bae
+The frontend is included in the Logic Proxy image. Optional integrations, such as the
+[TMF Search Engine](https://github.com/SEAMWARE/tmf-search-engine), the Quote Management service, the analytics
+service, or a data space connector, are deployed separately and connected through the
+[Configuration Guide](configuration-guide.md) and the [Administrator Guide](admin-guide.md).
 
-networks:
-  bae:
-    external: true
+(installation-with-docker)=
+## Docker images
+
+| Image | Registry |
+| --- | --- |
+| `fiware/biz-ecosystem-logic-proxy` | [Docker Hub](https://hub.docker.com/r/fiware/biz-ecosystem-logic-proxy/) |
+| `fiware/biz-ecosystem-charging-backend` | [Docker Hub](https://hub.docker.com/r/fiware/biz-ecosystem-charging-backend/) |
+| `quay.io/fiware/tmforum-all-in-one` and `quay.io/fiware/tmforum-<module>` | [Quay](https://quay.io/organization/fiware) |
+
+Use the tags listed in [Component versions](#component-versions). The images are configured through environment variables, as
+described in the [Configuration Guide](configuration-guide.md).
+
+### Persistent data
+
+Mount persistent storage for:
+
+| Service | Path or data |
+| --- | --- |
+| Charging Backend | `/opt/business-ecosystem-charging-backend/src/media`: uploaded files and generated invoices, in the `assets` and `bills` subdirectories. |
+| Charging Backend | `/opt/business-ecosystem-charging-backend/src/wstore/asset_manager/resource_plugins/plugins`: installed plugins. All the Charging Backend replicas must share it. |
+| Charging Backend | `/opt/business-ecosystem-charging-backend/src/plugins`: optional directory to provide plugin packages to the command-line tools. |
+| MongoDB | Its data directory, which holds the Logic Proxy and Charging Backend databases, including the settings saved through Administration. |
+| NGSI-LD broker | The broker's database, which holds all the TM Forum entities. |
+| Identity provider | Its database, with the users, organizations, applications, and roles. |
+
+The Logic Proxy does not need persistent storage. Its `/opt/business-ecosystem-logic-proxy/themes` directory is only
+used by the legacy portal; see [Selecting the theme](configuration-guide.md#selecting-the-theme).
+
+(installation-with-docker-compose)=
+## Docker Compose
+
+The repository includes a reference Compose file in
+[`docker/compose`](https://github.com/FIWARE-TMForum/Business-API-Ecosystem/tree/master/docker/compose). It deploys
+the Logic Proxy, the Charging Backend, the all-in-one TM Forum APIs with the Scorpio broker, MongoDB, and FIWARE
+Keyrock as identity provider, with the default BAE theme. Quotes, tenders, analytics, and search are disabled until
+their services are deployed.
+
+Requirements:
+
+- [Docker](https://docs.docker.com/engine/install/) with [Docker Compose](https://docs.docker.com/compose/install/) v2.
+- About 6 GB of memory for the containers.
+
+### 1. Prepare the configuration
+
+Copy the files of `docker/compose` and create the `.env` file from the example:
+
+```bash
+cd docker/compose
+cp .env.example .env
 ```
 
-The broker and marketplace backend services must join the same network. `GENERAL_SERVER_HOST` is the API origin
-reachable by the broker for subscription callbacks. Set the broker URL and profile to match the deployed broker.
-The `in-memory` profile configures the application's local caches. For Scorpio, use the `scorpio` profile instead of
-`orion-ld`; see [Broker profiles](configuration-guide.md#broker-profiles) for the example used by the marketplace's
-integration tests.
-`API_EXTENSION_ENABLED=true` enables the customer-billing extension used to create and update applied billing rates.
+| Variable | Purpose |
+| --- | --- |
+| `BAE_PUBLIC_URL` | Public URL of the marketplace, used by the browser. Default: `http://proxy.docker:8004`. |
+| `BAE_PORT` | Host port of the Logic Proxy. |
+| `IDM_PUBLIC_URL` | URL of Keyrock. It must be reachable both by the browser and by the Logic Proxy container. Default: `http://idm.docker:3000`. |
+| `IDM_PORT` | Host port of Keyrock. |
+| `IDM_DB_PASSWORD`, `IDM_ADMIN_EMAIL`, `IDM_ADMIN_PASSWORD` | Keyrock database password and initial administrator account. |
+| `OAUTH2_CLIENT_ID`, `OAUTH2_CLIENT_SECRET`, `OIDC_KEY` | Credentials of the marketplace application in Keyrock, completed in step 3. |
+| `PROXY_VERSION`, `CHARGING_VERSION`, `TMF_VERSION` | Image tags. The defaults are the [component versions](#component-versions). |
 
-Configure the Logic Proxy endpoint hosts, ports, and paths, and the Charging Backend service URLs to use this API service.
-For example, Product Catalog Management is available at `http://tmf:8632/tmf-api/productCatalogManagement/v4`
-inside this network. See [Configuring the TMF APIs](configuration-guide.md#configuring-the-tmf-apis) for the other
-API base paths and [Backend API endpoints](configuration-guide.md#backend-api-endpoints) for the proxy settings.
+The default URLs use the `proxy.docker` and `idm.docker` host names, which are also the names of the services inside
+the Compose network. For a local deployment, map them to your machine in the hosts file (`/etc/hosts` on Linux and
+macOS):
 
-After preparing the deployment's Compose file, network, broker, and component configuration, start the services with:
+```text
+127.0.0.1 proxy.docker idm.docker
+```
+
+### 2. Start the services
 
 ```bash
 docker compose up -d
+docker compose ps
 ```
 
-Stop the deployment with:
+The first start takes a few minutes while the databases and the TM Forum APIs initialize. The Charging Backend waits
+until the TM Forum APIs answer.
+
+### 3. Register the marketplace in the identity provider
+
+1. Open Keyrock at `IDM_PUBLIC_URL` and sign in with `IDM_ADMIN_EMAIL` and `IDM_ADMIN_PASSWORD`.
+2. Register a new application, with `BAE_PUBLIC_URL` as **URL** and `BAE_PUBLIC_URL/auth/fiware/callback` as
+   **Callback URL**. Select the *Authorization Code* and *Refresh Token* grant types.
+3. Create the application roles `admin`, `seller`, `customer`, and `orgAdmin`, and assign them to the users and
+   organizations; see [Identity Management](configuration-guide.md#identity-management).
+4. Enable OpenID Connect for the application and copy its JWT secret.
+5. Set `OAUTH2_CLIENT_ID` and `OAUTH2_CLIENT_SECRET` to the application's OAuth2 credentials, and `OIDC_KEY` to the
+   JWT secret, in `.env`.
+6. Apply the changes:
+
+   ```bash
+   docker compose up -d proxy
+   ```
+
+Open `BAE_PUBLIC_URL` in the browser and sign in. A user with the `admin` role can then complete the marketplace
+setup in **Administration**, starting with the default catalog and the categories; see the
+[Administrator Guide](admin-guide.md).
+
+### Operation
+
+| Task | Command |
+| --- | --- |
+| View the logs of a service | `docker compose logs -f proxy` |
+| Stop the deployment | `docker compose down` |
+| Stop it and delete all data | `docker compose down -v` |
+| Upgrade | Update the versions in `.env`, then run `docker compose pull` and `docker compose up -d`. |
+
+To adapt the deployment, add the variables of the [Configuration Guide](configuration-guide.md) to the services
+of the Compose file. For example, set `BAE_CB_PAYMENT_METHOD` and the provider credentials to enable payments, or
+connect another identity provider. For a production deployment:
+
+- Publish the Logic Proxy through a reverse proxy or ingress with TLS, and set `BAE_PUBLIC_URL` to its public URL.
+- Do not publish the ports of the other services.
+- Replace the example passwords, and use an identity provider deployment suited for production.
+- Back up the volumes of MongoDB, the broker database, and the Charging Backend.
+
+(installation-with-kubernetes)=
+## Kubernetes
+
+The Business API Ecosystem is deployed in Kubernetes with the Helm charts of the
+[FIWARE Helm charts repository](https://github.com/FIWARE/helm-charts):
+
+| Chart | Deploys |
+| --- | --- |
+| [`business-api-ecosystem`](https://github.com/FIWARE/helm-charts/tree/main/charts/business-api-ecosystem) | The Logic Proxy and the Charging Backend. |
+| [`tm-forum-api`](https://github.com/FIWARE/helm-charts/tree/main/charts/tm-forum-api) | The TM Forum APIs, as one all-in-one deployment or one deployment per API. |
+
+The same repository provides charts for the other services, such as
+[`scorpio-broker-aaio`](https://github.com/FIWARE/helm-charts/tree/main/charts/scorpio-broker-aaio) or
+[`orion`](https://github.com/FIWARE/helm-charts/tree/main/charts/orion) for the broker, and
+[`keyrock`](https://github.com/FIWARE/helm-charts/tree/main/charts/keyrock) for the identity provider. Deploy MongoDB
+with the chart or operator of your choice.
+
+Requirements:
+
+- A Kubernetes cluster and [Helm](https://helm.sh/) 3.
+- MongoDB, an NGSI-LD broker, and an identity provider reachable from the cluster.
+- An ingress controller, or OpenShift routes, to publish the marketplace.
+
+Add the chart repository:
 
 ```bash
-docker compose down
+helm repo add fiware https://fiware.github.io/helm-charts
+helm repo update
 ```
 
-Deploy the Logic Proxy, which includes the frontend, the Charging Backend, their MongoDB services, and the identity provider alongside the
-API services. Use the [Configuration Guide](configuration-guide.md) for their connection settings and the
-[Administrator Guide](admin-guide.md) for settings managed through the interface.
+### 1. Deploy the TM Forum APIs
 
-### Data storage
+The following values deploy the all-in-one APIs connected to a Scorpio broker, with the configuration described in
+[Configuring the TMF APIs](configuration-guide.md#configuring-the-tmf-apis). With `fullnameOverride: tm-forum-api`,
+the APIs are available in the cluster at `http://tm-forum-api-svc:8080`.
 
-The different images used as part of the Business API Ecosystem provide several volumes. Following
-it is described the different options available in each image.
+```yaml
+# tmf-values.yaml
+fullnameOverride: tm-forum-api
+allInOne:
+  enabled: true
+  image:
+    tag: "2.2.1" # stack: apis
+defaultConfig:
+  serverHost: http://tm-forum-api-svc:8080
+  ngsiLd:
+    url: http://scorpio:9090
+  additionalEnvVars:
+    - name: API_EXTENSION_ENABLED
+      value: "true"
+    - name: MICRONAUT_ENVIRONMENTS
+      value: scorpio,in-memory
+    - name: GENERAL_NGSILD_OR_QUERY_VALUE
+      value: "|"
+    - name: GENERAL_NGSILD_OR_QUERY_KEY
+      value: "|"
+    - name: GENERAL_INCLUDE_ATTRIBUTE_IN_LIST
+      value: "true"
+    - name: GENERAL_ENCLOSE_QUERY
+      value: "true"
+```
 
-The Logic Proxy image includes the frontend, which it serves from `portal/bae-frontend`. To deploy a different frontend
-build or theme, build a new proxy image as described in
-[Building the Logic Proxy image with the frontend](configuration-guide.md#building-the-logic-proxy-image-with-the-frontend).
-The `/opt/business-ecosystem-logic-proxy/themes` directory is only used by the legacy portal; see
-[Selecting the theme](configuration-guide.md#selecting-the-theme) for its relation with `BAE_LP_THEME`.
+```bash
+helm install tmf fiware/tm-forum-api -n marketplace --create-namespace -f tmf-values.yaml
+```
 
-Mount persistent storage for the following Charging Backend directories:
+`allInOne.image.tag` selects the API release; without it, the chart's `appVersion` is used. See the chart's
+README for its other options, such as the broker read timeout (`defaultConfig.ngsiLd.readTimeout`), caches, or
+ingress.
 
-- `/opt/business-ecosystem-charging-backend/src/media/bills`: This directory contains the PDF invoices generated by the Business Ecosystem Charging Backend
-- `/opt/business-ecosystem-charging-backend/src/media/assets`: This directory contains the different digital assets uploaded by sellers to the Business Ecosystem Charging Backend
-- `/opt/business-ecosystem-charging-backend/src/plugins`: This directory is used for providing asset plugins (see section *Installing Asset Plugins*)
-- `/opt/business-ecosystem-charging-backend/src/wstore/asset_manager/resource_plugins/plugins`: This directory includes the code of the plugins already installed. When running several Charging Backend replicas, all of them must share this directory
+### 2. Deploy the marketplace
 
-### Installing Asset Plugins
+The following values deploy the Logic Proxy and the Charging Backend, connected to the APIs above, to a MongoDB
+service named `mongodb`, and to a Keyrock instance, and publish the marketplace through an ingress:
+
+```yaml
+# bae-values.yaml
+externalUrl: https://marketplace.example.org
+
+oauth:
+  provider: fiware
+  server: https://idm.example.org
+  clientId: <client-id>
+  clientSecret: <client-secret>
+  callbackPath: /auth/fiware/callback
+  oidc: true
+  adminrole: admin
+  sellerrole: seller
+  customerrole: customer
+  orgadminrole: orgAdmin
+
+tmForum:
+  catalog: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/productCatalogManagement/v4}
+  resources: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/resourceCatalog/v4}
+  services: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/serviceCatalogManagement/v4}
+  inventory: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/productInventory/v4}
+  resourceInventory: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/resourceInventoryManagement/v4}
+  serviceInventory: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/serviceInventory/v4}
+  party: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/party/v4}
+  customer: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/customerManagement/v4}
+  ordering: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/productOrderingManagement/v4}
+  billing: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/accountManagement/v4}
+  customerBill: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/customerBillManagement/v4}
+  usage: {host: tm-forum-api-svc, port: 8080, path: /tmf-api/usageManagement/v4}
+
+bizEcosystemLogicProxy:
+  statefulset:
+    image:
+      tag: "12.0.0" # stack: proxy
+  nodeEnvironment: production
+  collectStaticCommand: "False"
+  db: {host: mongodb, port: 27017, user: bae, password: <db-password>, database: belp_db}
+  purchaseEnabled: true
+  dataSpaceEnabled: true
+  ingress:
+    enabled: true
+    hosts:
+      - host: marketplace.example.org
+        paths: ["/"]
+
+bizEcosystemChargingBackend:
+  deployment:
+    image:
+      tag: "12.0.0" # stack: charging
+  db: {host: mongodb, port: 27017, user: bae, password: <db-password>, database: charging_db}
+  payment:
+    method: "None"
+  extraEnvVars:
+    - name: BAE_CB_BILLING_ENGINE
+      value: local
+```
+
+```bash
+helm install bae fiware/business-api-ecosystem -n marketplace -f bae-values.yaml
+```
+
+Register the marketplace in the identity provider as described for [Docker Compose](#3-register-the-marketplace-in-the-identity-provider),
+using `externalUrl` as the application URL and `externalUrl/auth/fiware/callback` as callback URL.
+
+The chart's README lists all its values. Take into account:
+
+- **Image versions.** The charts deploy the image versions of their own release by default. Set the image tags to the
+  [component versions](#component-versions), as in the examples.
+
+- **Feature defaults.** The chart sets the feature switches of the Logic Proxy, such as `purchaseEnabled`,
+  `quoteEnabled`, `tenderingEnabled`, or `dataSpaceEnabled`, to `false` unless they are set in the values. As described
+  in [Settings managed through Administration](configuration-guide.md#settings-managed-through-administration), they
+  are only defaults; marketplace administrators can change them in **Administration → Features**.
+- **Local billing.** The chart does not set `BAE_CB_BILLING_ENGINE`. Set it to `local` through
+  `bizEcosystemChargingBackend.extraEnvVars`, as in the example, so that the billing, payment, and usage collection
+  jobs are scheduled.
+- **Other settings.** Use `bizEcosystemChargingBackend.extraEnvVars` (or `extraEnvVarsSecret` for sensitive values)
+  for Charging Backend variables without a chart value. The Logic Proxy settings are limited to the chart values.
+- **Theme.** The default BAE theme is applied without configuration. The chart only sets `BAE_LP_THEME` when
+  `bizEcosystemLogicProxy.theme.enabled` is `true`, which also copies a legacy portal theme from the image set in
+  `theme.image`.
+- **Secrets.** Set `bizEcosystemLogicProxy.existingSecret` and `bizEcosystemChargingBackend.existingSecret` to read
+  the passwords and client secrets from existing Kubernetes Secrets instead of the values.
+- **Persistence.** The Charging Backend files are stored in the PVC of `bizEcosystemChargingBackend.media`. Enable
+  `bizEcosystemChargingBackend.plugins` to keep the installed plugins in a PVC.
+- **Unused values.** `bizEcosystemLogicProxy.elastic.*` configures a legacy index and has no effect.
+
+To upgrade, update the chart repository and run `helm upgrade` with the same values files.
+
+## Installing plugins
 
 Plugins can be installed from **Administration → Plugins** in the web interface or with the Charging Backend's
-management commands. See [Managing plugins](plugins-guide.md#managing-plugins) in the Plugins Guide, which includes
-the commands for the Docker image.
+management commands. See [Managing plugins](plugins-guide.md#managing-plugins) in the Plugins Guide.
 
-## Manual Installation
+## Sanity check procedures
 
-### Requirements
+The sanity checks verify that an installation is ready to be tested.
 
-As described in the GEri overview, the Business API Ecosystem is not a single software, but a set of projects that
-work together for providing business capabilities. In this regard, this section contains the basic dependencies of
-the different components that made up the Business API Ecosystem.
+### Services
 
-#### TM Forum API requirements
-
-- JDK 25 and Maven 3.9 for building the 2.x API releases from source. The published images include their Java
-  runtime, and the built JARs need Java 25 to run.
-- An NGSI-LD broker, such as Orion-LD or Scorpio, with its required database.
-
-#### Charging Backend requirements
-
-- Python 3.9
-- MongoDB 4.4+
-- wkhtmltopdf
-
-#### Logic Proxy requirements
-
-- NodeJS 16+ (Including NPM)
-- MongoDB
-
-Search is provided by the separate [TMF Search Engine](https://github.com/SEAMWARE/tmf-search-engine).
-Follow that project's deployment instructions for its Elasticsearch dependency and indexing services.
-
-### Installation
-
-#### Installing TM Forum APIs
-
-Clone the [FIWARE TM Forum API repository](https://github.com/FIWARE/tmforum-api) and select the release specified
-by the stack's `apis` entry, for example `2.2.1`:
+Check that all the services are running: `docker compose ps` or `kubectl get pods -n marketplace`. Then check the
+Logic Proxy and its connection to the TM Forum APIs, replacing the URL with `BAE_PUBLIC_URL` or `externalUrl`:
 
 ```bash
-git clone https://github.com/FIWARE/tmforum-api.git
-cd tmforum-api
-git checkout 2.2.1
-mvn clean install -DskipTests -DskipITs -Dk3s.skip=true
+curl -s -o /dev/null -w '%{http_code}\n' https://marketplace.example.org/config
+curl -s -o /dev/null -w '%{http_code}\n' "https://marketplace.example.org/catalog/productOffering?limit=1"
 ```
 
-The `-Dk3s.skip=true` option skips the Kubernetes environment the project starts for its integration tests.
-Each API module produces a JAR with runtime dependencies in its `target/lib/` directory. The `all-in-one` module
-provides all APIs in one application. Keep the JAR and its `lib/` directory together when installing the artifacts.
+Both requests must return `200`. In the logs of the Charging Backend, check that it connected to MongoDB and that
+`Customer bill webhook listener started successfully` is reported.
 
-Configure the broker URL, broker profile, callback origin, and API base paths as described in
-[Configuring the TMF APIs](configuration-guide.md#configuring-the-tmf-apis).
-The all-in-one application listens on port `8632` by default and exposes each API under its own `/tmf-api/.../v4` path.
-Use those paths in the Logic Proxy and Charging Backend configuration.
+### End-to-end test
 
-The repository's [OpenAPI specifications](https://github.com/FIWARE/tmforum-api/tree/main/api/tm-forum) describe
-the API resources and schemas. Select the same release when consulting the specifications.
+This test requires an identity-provider user with the `admin` and `seller` roles.
 
-#### Installing the Charging Backend
+1. Open the marketplace in the browser. The home page of the marketplace is displayed.
+2. Select **Login**, and sign in with the user in the identity provider.
+3. Open the user menu and check that it includes **My Offerings**, and **Administration** for the personal session.
 
-The Charging Backend sources can be found in [GitHub](https://github.com/FIWARE-TMForum/business-ecosystem-charging-backend).
+   ![User menu with the marketplace sections](images/installation/sanity-user-menu.png)
 
-The first step for installing the charging backend component is downloading it and moving to the correct release:
+4. Open **My Offerings → Catalogues** and create a catalogue with a name and a description.
+5. Check that the new catalogue is listed.
 
-```bash
-$ git clone https://github.com/FIWARE-TMForum/business-ecosystem-charging-backend.git
-$ cd business-ecosystem-charging-backend
-```
-
-Once the code has been downloaded, it is recommended to create a virtualenv for installing python dependencies (this is not mandatory).
-
-```bash
-$ virtualenv virtenv
-$ source virtenv/bin/activate
-```
-
-To install python dependencies use pip tool:
-
-```bash
-$ pip3 install -r requirements.txt
-```
-
-If you are planning to run the tests or develop, you should install the development dependencies:
-
-```bash
-$ pip3 install -r dev-requirements.txt
-```
-
-#### Installing the Logic Proxy
-
-The Logic Proxy sources can be found in [GitHub](https://github.com/FIWARE-TMForum/business-ecosystem-logic-proxy).
-
-The first step for installing the logic proxy component is downloading it and moving to the correct release:
-
-```bash
-$ git clone https://github.com/FIWARE-TMForum/business-ecosystem-logic-proxy.git
-$ cd business-ecosystem-logic-proxy
-```
-
-Once the code has been downloaded, Node dependencies can be installed with NPM:
-
-```bash
-$ npm install
-```
-
-### Final steps
-
-#### Media and Indexes
-
-The Business API Ecosystem allows to upload some product attachments and assets to be sold. These assets are uploaded
-by the Charging Backend that saves them in the file system, jointly with the generated PDF invoices.
-
-In this regard, the directories `src/media`, `src/media/bills`, and `src/media/assets` must exist within the Charging Backend directory, and must
-be writable by the user executing the Charging Backend.
-
-```bash
-$ mkdir src/media
-$ mkdir src/media/bills
-$ mkdir src/media/assets
-$ chown -R <your_user>:<your_user> src/media
-```
-
-The Logic Proxy stores its application data and saved marketplace settings in MongoDB. Search indexing is managed
-by the separate [TMF Search Engine](https://github.com/SEAMWARE/tmf-search-engine). Follow its
-[configuration guide](https://github.com/SEAMWARE/tmf-search-engine/blob/main/doc/configuration-guide.md)
-for connecting it to the TM Forum APIs and Elasticsearch, and configure the marketplace's search endpoint as described
-in [Search engine integration](configuration-guide.md#search-engine-integration).
-
-### Running the Business API Ecosystem
-
-#### Running the TM Forum APIs
-
-Start the NGSI-LD broker and its database first. From the API repository, start the built all-in-one application:
-
-```bash
-export MICRONAUT_ENVIRONMENTS=in-memory,orion-ld
-export MICRONAUT_HTTP_SERVICES_NGSI_URL=http://localhost:1026
-export MICRONAUT_HTTP_SERVICES_NGSI_PATH=ngsi-ld/v1
-export MICRONAUT_HTTP_SERVICES_NGSI_READ_TIMEOUT=30s
-export GENERAL_SERVER_HOST=http://localhost:8632
-export API_EXTENSION_ENABLED=true
-java -jar all-in-one/target/all-in-one-0.1.jar
-```
-
-These example URLs assume the API and broker run on the same host. Set the broker URL and `GENERAL_SERVER_HOST`
-to addresses reachable by their respective callers. The JAR filename reflects the Maven version in the checked-out
-release; use the generated filename when building a different release.
-
-For individual API services, start each module's JAR with its own port, callback origin, and base path.
-Use the [Configuration Guide](configuration-guide.md#configuring-the-tmf-apis) to align these values with the marketplace.
-
-#### Running the Charging Backend
-
-Start the TM Forum API services and MongoDB before starting the Charging Backend, which creates objects and connections
-during startup.
-
-**Using Django runserver**
-
-The Charging Backend can be started using the `runserver` command provided with Django as follows:
-
-```bash
-$ python3 manage.py runserver 127.0.0.1:<charging_port>
-```
-
-> **Note:** If you have created a virtualenv when installing the backend or used the installation script, you will need to activate the virtualenv before starting the Charging Backend.
-
-**Using Gunicorn**
-
-The Charging Backend can be deployed in production using Gunicorn. To do that execute the following command:
-
-```bash
-$ gunicorn wsgi:application --workers 1 --forwarded-allow-ips "*" --log-file - --bind 0.0.0.0:8006 --log-level INFO
-```
-
-#### Running the Logic Proxy
-
-The Logic Proxy can be started using Node as follows:
-
-```bash
-$ node server.js
-```
-
-## Sanity check Procedures
-
-The Sanity Check Procedures are the steps that a System Administrator will take to verify that an installation is ready
-to be tested. This is therefore a preliminary set of tests to ensure that obvious or basic malfunctioning is fixed before
-proceeding to unit tests, integration tests and user validation.
-
-### End to End Testing
-
-Please note that the following information is required before starting with the process:
-
-- The host and port where the Proxy is running
-- A valid IdM user with the *Seller* role
-
-To Check if the Business API Ecosystem is running, follow the next steps:
-
-1. Open a browser and enter to the Business API Ecosystem
-2. Click on the *Sign In* Button
-
-   ![](./images/installation/sanity1.png)
-
-3. Provide your credentials in the IdM page
-
-   ![](./images/installation/sanity2.png)
-
-4. Go to the *Revenue Sharing* section
-
-   ![](./images/installation/sanity3.png)
-
-5. Ensure that the default RS Model has been created
-
-   ![](./images/installation/sanity4.png)
-
-6. Go to *My Stock* section
-
-   ![](./images/installation/sanity5.png)
-
-7. Click on *New* for creating a new catalog
-
-   ![](./images/installation/sanity6.png)
-
-8. Provide a name and a description and click on *Next*. Then click on *Create*
-
-   ![](./images/installation/sanity7.png)
-   ![](./images/installation/sanity8.png)
-   ![](./images/installation/sanity9.png)
-
-9. Click on *Launched*, and then click on *Update*
-
-   ![](./images/installation/sanity10.png)
-   ![](./images/installation/sanity11.png)
-
-10. Go to *Home*, and ensure the new catalog appears
-
-    ![](./images/installation/sanity12.png)
-    ![](./images/installation/sanity13.png)
+   ![Catalogue list in My Offerings](images/installation/sanity-catalogues.png)

@@ -135,6 +135,7 @@ such as `/productOffering`, `/organization`, or `/customerBill` to these URLs.
 | `USAGE` | `BAE_CB_USAGE` | Usage Management API. |
 | `AUTHORIZE_SERVICE` | `BAE_CB_AUTHORIZE_SERVICE` | Complete Logic Proxy usage-authorization endpoint. |
 | `DOME_BILLING_URL` | `BAE_CB_DOME_BILLING_URL` | External DOME billing engine URL when using that billing mode. |
+| - | `BAE_CB_VAT_URL` | Endpoint of the European Commission's Taxes in Europe Database (TEDB) VAT service, used to get the standard VAT rate of the customer's country when calculating prices. Default: `https://ec.europa.eu/taxation_customs/tedb/ws/`. Change it only to use a mirror or a test service. |
 
 For example, with the all-in-one TMF API service reachable at `http://tmf:8632`:
 
@@ -792,14 +793,13 @@ Components access the theme configuration through the `currentTheme$` observable
 
 The API implementation is [FIWARE TMForum API](https://github.com/FIWARE/tmforum-api). Its single repository contains
 Micronaut services backed by an NGSI-LD broker, with individual API modules and an all-in-one application.
-The marketplace uses the **2.x** releases (2.2.1 at the time of writing). They are built on Micronaut 5 and Java 25;
-the published images include their own Java runtime. Use the release matching the `apis` version in the stack
-definition. The repository contains the [OpenAPI specifications](https://github.com/FIWARE/tmforum-api/tree/main/api/tm-forum)
+The marketplace uses the 2.x releases; see the [component versions](installation-administration-guide.md#component-versions).
+They are built on Micronaut 5 and Java 25; the published images include their own Java runtime. The repository contains the [OpenAPI specifications](https://github.com/FIWARE/tmforum-api/tree/main/api/tm-forum)
 and module-specific extensions alongside the implementation.
 
 Configure each deployed module through its `src/main/resources/application.yaml`, an external configuration file, or
 environment variables. Micronaut maps each property to an environment variable in upper case with `_` as separator;
-for example, `general.serverHost` is `GENERAL_SERVER_HOST`. The [installation instructions](installation-administration-guide.md#installation)
+for example, `general.serverHost` is `GENERAL_SERVER_HOST`. The [installation instructions](installation-administration-guide.md#installation-with-docker-compose)
 cover building and starting the services.
 
 ### General settings
