@@ -10,12 +10,12 @@ settings managed through the web interface in the [Administrator Guide](admin-gu
 (component-versions)=
 ## Component versions
 
-This guide and the reference deployment files use the versions of the release `2026.12.01`, generated from the
+This guide and the reference deployment files use the versions of the release `2026.12.10`, generated from the
 project's [stack definition](https://github.com/FIWARE-TMForum/Business-API-Ecosystem/blob/master/stack.yaml):
 
 | Component | Version | Image |
 | --- | --- | --- |
-| Logic Proxy | 12.0.0 | `fiware/biz-ecosystem-logic-proxy:12.0.0` |
+| Logic Proxy | 12.1.0 | `fiware/biz-ecosystem-logic-proxy:12.1.0` |
 | BAE Frontend | 3.0.0 | Included in the Logic Proxy image |
 | Charging Backend | 12.0.0 | `fiware/biz-ecosystem-charging-backend:12.0.0` |
 | TM Forum APIs | 2.2.1 | `quay.io/fiware/tmforum-all-in-one:2.2.1` |
@@ -264,7 +264,7 @@ tmForum:
 bizEcosystemLogicProxy:
   statefulset:
     image:
-      tag: "12.0.0" # stack: proxy
+      tag: "12.1.0" # stack: proxy
   nodeEnvironment: production
   collectStaticCommand: "False"
   db: {host: mongodb, port: 27017, user: bae, password: <db-password>, database: belp_db}

@@ -215,19 +215,28 @@ Use **Administration → Analytics** to control analytics availability and confi
 | --- | --- |
 | Analytics enabled | Enables or disables the analytics integration. |
 | Analytics URL | Base URL of the analytics service. |
-| Business Insights Non-LEAR | Dashboard ID for the Non-LEAR Business Insights view. |
-| Business Insights LEAR | Dashboard ID for the LEAR Business Insights view. |
-| Usage Monitor | Dashboard ID for the Usage Monitor view. |
+| Dashboards | List of dashboards shown on the **Analytics** page. Each one is a tab, displayed in the order of the list. |
 | Guest token path | Path used to request a Superset guest token. The form's default is `/api/v1/dome/guest_token/`. |
 
-The proxy selects the LEAR Business Insights dashboard for accounts with the configured organization administrator role, and the Non-LEAR dashboard otherwise. Usage Monitor requires the marketplace administrator role.
+Each dashboard has the following fields:
+
+| Field | Purpose |
+| --- | --- |
+| Label | Name of the dashboard tab. |
+| Dashboard ID | Superset ID of the embedded dashboard. Each ID can be used only once. |
+| Visible to | Roles that can see the dashboard: **All users**, **Seller**, **Org Admin (LEAR)**, and **Admin**. Select at least one. **All users** includes every role, so the other options are disabled while it is selected. |
+
+A user sees every dashboard for which they have at least one of the selected roles. The proxy checks the roles again before issuing a guest token, so users cannot open a dashboard that is not displayed for them.
 
 1. Set **Analytics enabled** as required.
-2. Enter **Analytics URL**, all three **Dashboard IDs**, and **Guest token path**.
-3. Select **Save** and wait for the success message.
-4. Reload the marketplace and open Analytics with an account authorized to view the intended dashboards.
+2. Enter **Analytics URL** and **Guest token path**.
+3. Use **Add dashboard** to add a dashboard, and enter its **Label**, **Dashboard ID**, and the roles that can see it. Use **Move up** and **Move down** to set the order of the tabs, and **Remove dashboard** to delete a dashboard.
+4. Select **Save** and wait for the success message.
+5. Reload the marketplace and open Analytics with an account authorized to view the intended dashboards.
 
-The URL, three IDs, and guest-token path are required when saving, including when **Analytics enabled** is off. Prepare the dashboards and access permissions in the analytics service before configuring the integration.
+The URL and guest-token path are required when saving, including when **Analytics enabled** is off. The dashboards list can be empty; in that case, users do not see any dashboard.
+
+Prepare the dashboards and access permissions in the analytics service before configuring the integration. In particular, the analytics service must allow guest tokens for each configured dashboard ID; otherwise the dashboard tab displays an error.
 
 ### Using the analytics JSON editor
 
@@ -242,20 +251,23 @@ For example, replace the illustrative URL and IDs below with values supplied for
 {
   "analyticsEnabled": true,
   "analytics": "https://analytics.example.org",
-  "analyticsDashboards": {
-    "businessInsightsNonLear": "non-lear-dashboard-id",
-    "businessInsightsLear": "lear-dashboard-id",
-    "usageMonitor": "usage-dashboard-id"
-  },
+  "analyticsDashboards": [
+    { "label": "Spend Analysis", "dashboardId": "spend-dashboard-id", "roles": ["all"] },
+    { "label": "Traffic Analysis", "dashboardId": "traffic-dashboard-id", "roles": ["seller"] },
+    { "label": "Financial Analysis", "dashboardId": "financial-dashboard-id", "roles": ["orgAdmin"] },
+    { "label": "Usage Monitor", "dashboardId": "usage-dashboard-id", "roles": ["admin"] }
+  ],
   "analyticsSuperset": {
     "guestTokenPath": "/api/v1/dome/guest_token/"
   }
 }
 ```
 
-Use the JSON object shown above, with a Boolean `analyticsEnabled` value and non-empty strings for the other values.
+Use the JSON object shown above, with a Boolean `analyticsEnabled` value and non-empty strings for the URL and guest-token path. The `roles` of each dashboard accept `all`, `seller`, `orgAdmin`, and `admin`.
 
-![Analytics page with the JSON editor, the availability switch, the analytics URL, the three dashboard IDs, and the guest-token path](images/admin/admin-analytics.png)
+The same dashboards list can be provided as the deployment default with the `BAE_LP_ANALYTICS_DASHBOARDS` variable, see the [Configuration Guide](configuration-guide.md#settings-managed-through-administration).
+
+![Analytics page with the JSON editor, the availability switch, the analytics URL, the dashboards list, and the guest-token path](images/admin/admin-analytics.png)
 
 (admin-search)=
 ## Search
