@@ -118,7 +118,7 @@ services:
       - tmf
 
   proxy:
-    image: fiware/biz-ecosystem-logic-proxy:${PROXY_VERSION:-12.0.0}
+    image: fiware/biz-ecosystem-logic-proxy:${PROXY_VERSION:-12.1.0}
     restart: unless-stopped
     ports:
       - "${BAE_PORT:-8004}:8004"

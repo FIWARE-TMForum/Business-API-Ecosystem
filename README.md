@@ -60,12 +60,12 @@ In particular, the Business API Ecosystem is made of the following components:
 <!-- stack-versions:start -->
 ### Component versions
 
-The following versions are generated automatically from the first entry in [`stack.yaml`](stack.yaml) (`stacks[0]`, id `2026.12.01`):
+The following versions are generated automatically from the first entry in [`stack.yaml`](stack.yaml) (`stacks[0]`, id `2026.12.10`):
 
 | Component | Stack key | Version |
 |---|---|---|
 | Web frontend | `front` | `3.0.0` |
-| Business Ecosystem Logic Proxy | `proxy` | `12.0.0` |
+| Business Ecosystem Logic Proxy | `proxy` | `12.1.0` |
 | Business Ecosystem Charging Backend | `charging` | `12.0.0` |
 | TMForum APIs | `apis` | `2.2.1` |
 <!-- stack-versions:end -->
