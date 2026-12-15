@@ -84,6 +84,10 @@ Select **Update** to save the profile.
 
 In an organization session, **General** displays the organization profile. Organization administrators can edit it.
 
+When the organization is missing information that it needs to operate on the platform, such as its country, email, or
+payment information, the marketplace shows a notice. Select **Open organization profile** in the notice to complete
+the missing data. Payment gateway settings are in the organization profile under **Payment dashboard**.
+
 | Field | Information to provide |
 | --- | --- |
 | Name | Organization name; required. |
@@ -192,7 +196,7 @@ The page also identifies the offer version, last update, product, and owner. Use
 to expand longer descriptions, and select attachment actions to open supporting documents.
 
 Sign in to acquire an offer. **Add to cart** opens the configuration and pricing drawer. For tailored offers, use
-**Create quote** to send the provider your requirements; see [Quotes](#quotes).
+**Request for a quote** to send the provider your requirements; see [Quotes](#quotes).
 
 ![Offer details Overview tab](images/user/ug-09-offer-overview.png)
 
@@ -237,7 +241,7 @@ At checkout:
 5. Select **Checkout**.
 6. Complete the payment-provider flow if the marketplace redirects you for payment, then return to the marketplace.
 
-The subsequent fulfillment follows the procurement mode set by the provider. Track the request in **Product Orders**
+The subsequent fulfillment follows the payment and service delivery mode set by the provider. Track the request in **Product Orders**
 and the acquired products in **My inventory**.
 
 ![Checkout with contact, billing address, order note and order summary](images/user/ug-11-checkout.png)
@@ -338,6 +342,18 @@ A typical publication workflow is:
 Specification validation makes a specification available for use in the marketplace's forms. Compliance verification
 submits evidence for assessment. Offer publication makes the commercial offer available to customers.
 
+**Saving step by step.** The specification and offer editors store your work as you go. Once the mandatory steps of a
+form are complete, **Save and continue** creates the record as a draft, and each following **Save and continue**
+updates it with the fields you changed. Steps that have nothing new to store show **Continue** instead. While creating
+a record, the step indicator only returns to steps already reached; new steps are reached with **Save and continue**.
+When editing, you can open any step directly.
+
+If you leave an editor with unsaved changes, a dialog lets you stay and continue editing, discard the changes, or save
+them before leaving. For a record that has already been saved, discarding keeps everything up to the last save.
+
+Drafts can be deleted permanently from their list's **Draft** tab. Deleting a validated or published record only marks
+it as deleted.
+
 ![My offerings workspace with product offers](images/user/ug-16-workspace.png)
 
 ![Product specifications list](images/user/ug-16-product-specs.png)
@@ -370,10 +386,13 @@ Open **My Offerings** → **Services** or **Resources** and use the add-new-spec
 2. If the marketplace has service or resource plugins installed, choose a **Service type** or **Resource type**, or
    keep **No service type** / **No resource type**. See [Service and resource types](#service-and-resource-types).
 3. Select **Save and continue**. If you selected a type, complete the **Service details** or **Resource details** step
-   and select **Save and continue** again.
+   and select **Save and continue** again. The specification is stored as a draft when the general information, and the
+   details of the selected type, are complete.
 4. In **Configuration options**, add any configurable parameters using the
    [configuration-option editor](#configuration-options).
-5. Complete the form and choose **Save as draft** or **Validate service specification** / **Validate resource specification**.
+5. Select **Save and create service** / **Save and create resource**, or **Save changes** when editing. The dialog confirms that the specification has been
+   saved and asks whether to validate it now: choose **Validate service specification** /
+   **Validate resource specification**, or **Later** to keep it as a draft.
 
 Drafts let you return to the work later. Validated service and resource specifications can be selected in a product
 specification. Use the list's **Draft**, **Validated**, and **Deleted** tabs and its **Edit**, **Validate**, and **Delete**
@@ -381,7 +400,7 @@ actions to manage them.
 
 ![Service specification General Info](images/user/ug-18-service-spec-general.png)
 
-![Save as draft or validate dialog for a service specification](images/user/ug-18-service-spec-save-dialog.png)
+![Saved service specification with the option to validate it now](images/user/ug-18-service-spec-save-dialog.png)
 
 (service-and-resource-types)=
 #### Service and resource types
@@ -423,7 +442,7 @@ Developers and administrators can find how types are defined and installed in th
 ### Manage Product Specifications
 
 Open **My Offerings** → **Products** and select **Add new product specification**. The editor contains the following
-steps; use **Save and continue** to advance and **Back** to return.
+steps; use **Save and continue** (or **Continue**) to advance and **Back** to return.
 
 | Step | Fields and actions |
 | --- | --- |
@@ -448,20 +467,27 @@ entry has a name and description; a key feature also has an icon. Save the entry
 it. These entries appear as distinct sections of the public product page.
 
 **Linked specifications.** Search for validated service and resource specifications, select the ones used by the product,
-and remove selected entries with their remove controls.
+and remove selected entries with their remove controls. Use **Manage service specifications** or **Manage resource
+specifications** to open the corresponding list in a new tab, for example to create or validate a specification without
+leaving the product editor.
 
 **FAQs.** Select **Add FAQ**, then enter the question and answer. A question can contain up to 200 characters and an
 answer up to 2,000. Expand an entry to edit it, or remove it with its delete action.
 
-**Saving and validating.** Complete the form and select **Save and create product**, or **Save changes** when editing. In the
-confirmation dialog, choose **Save as draft** to return later or **Validate product specification** to make it available
-for offers. A draft requires the required general information and product details to be complete.
+**Saving and validating.** Nothing is stored until **General Info** and **Product details** are complete. Selecting
+**Save and continue** on **Product details** creates the specification as a draft; every later **Save and continue**
+stores the changes made in the current step. On the last step, select **Save and finish**, or **Save changes** when
+editing. The dialog confirms that the specification has been saved and asks whether to validate it now: choose
+**Validate product specification** to make it available for offers, or **Later** to keep it as a draft. Validation is
+only enabled when all the required steps are complete.
 
 To resume work, return to **Products**, choose **Draft** or **Validated**, and use **Edit** on the specification.
-The list also provides **Validate** for drafts and a confirmed **Delete** action.
+The list also provides **Validate** for drafts and a confirmed **Delete** action. Deleting a draft removes it
+permanently.
 
-When leaving a creation form with changes, the dialog offers continuing, discarding changes, or **Leave and save draft**
-when the required information is complete. Confirm the save action before leaving the editor.
+When leaving the editor with unsaved changes, the dialog offers **Stay and continue editing**, discarding the changes, or saving
+them: **Leave and save draft** for a new specification, available once the required general information and product
+details are complete, or **Leave and save changes** for one that has already been saved.
 
 ![Product specification General Info with image](images/user/ug-19-general-info.png)
 
@@ -473,7 +499,7 @@ when the required information is complete. Confirm the save action before leavin
 
 ![FAQs step](images/user/ug-20-faqs.png)
 
-![Save as draft or validate dialog for a product specification](images/user/ug-20-save-dialog.png)
+![Saved product specification with the option to validate it now](images/user/ug-20-save-dialog.png)
 
 ### Configuration options
 
@@ -511,11 +537,17 @@ Use the product specification's **Compliance profile** step to provide evidence 
 1. Select **Self attestation** to download the template.
 2. Complete the document and upload it under **Upload self attestation**.
 3. Add supporting compliance documents under **Additional attachments**, and wait for uploads to finish.
-4. Save the specification. Open it again with **Edit** when preparing the verification request.
-5. Select **Request validation** to review the evidence and organization information.
+4. Select **Request validation**. It is available in the **Compliance profile** step, both while creating the
+   specification and when editing it, once a self-attestation has been uploaded. The marketplace saves the current
+   data before opening the request.
+5. Review the evidence that will be submitted and the organization information.
 6. Check the organization name, VAT identifier, address, country, website, and email. Complete the organization profile
    first if the dialog identifies missing information.
-7. Select **Request Validation** in the dialog to submit the request.
+7. Select **Request validation** in the dialog to submit the request.
+
+While the compliance service processes a request, the step shows **Validation already requested**, with the request
+date, and a new request cannot be sent until it finishes. The step also displays the current **Compliance level** of
+the specification.
 
 After assessment, the offer's **Compliance** tab displays the certification level and available evidence. The displayed
 levels include No level, Baseline, Professional, and Professional+.
@@ -573,14 +605,22 @@ definition** step appears after **Terms & Conditions**. Select **DSP contract de
 
 Open **My Offerings** → **Pay per use metrics** and select **New pay per use metric**.
 
-1. In **General Info**, enter a name that is unique for your provider and an optional Markdown description.
+1. In **General Info**, enter a name that is unique for your provider and an optional Markdown description, and select
+   **Continue**.
 2. In **Metrics**, select **Create new metric**. Enter the metric's name and optional description, then select **Save metric**.
 3. Add the other measurements needed by the service. At least one metric is required.
-4. Review **Summary** and save the usage specification.
-5. Return to the list and use **Validate** to make it available to usage-based price components.
+4. Select **Save and create**, or **Save changes** when editing. The dialog confirms that the pay per use metric has been
+   saved as a draft and asks whether to validate it now.
+5. Choose **Validate pay per use metric** to make it available to usage-based price components, or **Later** to keep it
+   as a draft and validate it from the list.
 
-Use **Edit** to update a specification. The **Draft**, **Validated**, and **Deleted** tabs organize the list. Before deleting
-a metric specification, remove its use from active offers; the confirmation dialog identifies offers that still use it.
+Use **Edit** to update a specification; when editing, **Save and continue** stores the changes of each step. The
+**Draft**, **Validated**, and **Deleted** tabs organize the list. A draft can be deleted permanently. Before deleting
+a validated metric specification, remove its use from active offers; the confirmation dialog identifies offers that
+still use it.
+
+When leaving the form with changes, choose **Stay and continue editing**, **Discard changes**, or
+**Leave and save draft**. Saving a draft requires the general information and at least one metric.
 
 For example, define a usage specification for a storage service with a “Transferred GB” metric, then select that
 specification and metric in the offer's usage price component.
@@ -589,16 +629,21 @@ specification and metric in the offer's usage price component.
 
 ![Metrics step of a pay per use metric](images/user/ug-24-usage-metrics.png)
 
-![Pay per use metric summary](images/user/ug-24-usage-summary.png)
+![Saved pay per use metric with the option to validate it now](images/user/ug-24-usage-saved-dialog.png)
 
 ### Manage Product Offerings
 
 Open **My Offerings** → **Product offers** and select **New product offer**. First prepare a validated product
 specification, which you will select in the offer.
 
-The offer editor uses **General Info**, **Category**, **Terms & Conditions**, **Price plans**, and **Procurement Mode**.
-For DSP-enabled products, it also includes **Contract definition**. Use **Save and continue** and **Previous step** to
-move between steps. The step indicators show progress and required information to complete.
+The offer editor uses **General Info**, **Category**, **Terms & Conditions**, **Kind of offer**, and
+**Payment and service delivery**. For DSP-enabled products, it also includes **Contract definition**. Use
+**Save and continue** and **Previous step** to move between steps. The step indicators show progress and required
+information to complete.
+
+Selecting **Save and continue** on **General Info** creates the offer as a draft. From then on, each
+**Save and continue** stores the changes of the current step, so you can leave the editor at any point and resume the
+offer later from the **Draft** tab.
 
 **General Info** contains:
 
@@ -610,8 +655,9 @@ move between steps. The step indicators show progress and required information t
 | Marketplace-specific selection | Complete any required additional selector configured by the marketplace. |
 | Product overview | Optional short description, up to 300 characters. |
 
-The product specification supplies the detailed product presentation and configuration options. It remains associated
-with the offer after creation.
+The product specification supplies the detailed product presentation and configuration options. The product
+specification and the catalogue cannot be changed once the offer has been saved, so check them before leaving
+**General Info**. The product specification selector also offers a shortcut to create a new product specification.
 
 In **Category**, select a required root category and, where appropriate, its subcategory. Add up to five **Tags** to
 help describe the offer: type a tag and press Enter. Each tag can contain up to 20 characters; remove a tag with its
@@ -621,7 +667,8 @@ In **Terms & Conditions**, write or paste the terms using the Markdown editor. Y
 with **Browse files**. The selector accepts PDF and Word documents and displays a 5 MB limit. Review the listed files
 and remove any that should not be included.
 
-Continue with the [price plans](#price-plans) and [procurement settings](#procurement-and-external-billing).
+Continue with the [kind of offer and its price plans](#price-plans) and the
+[payment and service delivery settings](#procurement-and-external-billing).
 
 ![Offer General Info](images/user/ug-25-offer-general.png)
 
@@ -631,19 +678,23 @@ Continue with the [price plans](#price-plans) and [procurement settings](#procur
 
 ### Price plans
 
-In the offer's **Price plans** step, select how the service is priced:
+In the offer's **Kind of offer** step, choose how customers can buy the offer:
 
-| Pricing option | Customer workflow |
+| Kind of offer | Customer workflow |
 | --- | --- |
-| Free | Customers acquire the offer without a price charge. |
-| Tailored pricing | Customers send their requirements and negotiate a proposal with the provider. |
-| Online paid price | Customers select a priced plan and configure the offer for purchase. |
+| Quoted offer | Customers request a quote based on their requirements and negotiate a proposal with the provider. |
+| Online offer | Customers select a priced plan, configure the offer, and purchase it directly online. |
 
-For **Tailored pricing**, select **Add price plan**, enter a required name and an optional description, and select
-**Save price plan**. Add at least one plan. The description can contain up to 300 characters and should explain the
+Each entry added in this step is a price plan of the offer, shown in the form as an *offer*. All the entries of an offer
+are of the same kind: to switch to the other kind, first delete the entries already added.
+
+Offers saved with free pricing in earlier versions keep it when edited; new offers are either quoted or online.
+
+For a **Quoted offer**, select **Add offer**, enter a required name and an optional description, and select
+**Save offer**. Add at least one entry. The description can contain up to 300 characters and should explain the
 scope of the tailored service.
 
-For **Online paid price**, select **Add price plan** and choose its type:
+For an **Online offer**, select **Add offer** and choose its pricing model:
 
 - **Standard plan**: a plan with a predefined configuration profile. Choose the values included in this plan from the
   product specification's configuration options.
@@ -653,7 +704,7 @@ For **Online paid price**, select **Add price plan** and choose its type:
 Standard plans are available for product specifications with configuration options. A Flex plan can also contain
 charges that apply independently of a particular option.
 
-For an online paid plan:
+For an online offer plan:
 
 1. Enter a required **Name** and **Description**. The name can contain up to 100 characters and the description up to 300.
 2. Review **Relevant Configuration Options**. Use **Choose Options** to control which options and values are available
@@ -661,19 +712,20 @@ For an online paid plan:
 3. For a Standard plan, use **Set configuration profile** to choose the included value for each option and save the profile.
 4. Select the plan's **Currency**: EURO, US DOLLAR, or POUND. All its price components use that currency.
 5. Add at least one [price component](#price-components-and-tiers).
-6. Select **Save price plan** to return to the plan list.
+6. Select **Save offer** to return to the list.
 
 A predefined configuration profile and per-plan option restrictions are alternative ways to define the configuration.
 Use the profile controls for a predefined configuration, or **Choose Options** to restrict the customer's choices.
 Values already used by a price component remain available to that component.
 
-Use the plan's actions menu to **Edit** or **Delete** it. Save the offer after completing changes to its plans.
+Use the plan's actions menu to **Edit** or **Delete** it. The plans are stored with the offer on the next
+**Save and continue**.
 
-![Price plans step with the pricing options](images/user/ug-26-price-plans-step.png)
+![Kind of offer step with the quoted and online options](images/user/ug-26-price-plans-step.png)
 
-![Standard or Flex plan selection](images/user/ug-26-plan-type.png)
+![Standard or Flex pricing model selection](images/user/ug-26-plan-type.png)
 
-![Price plans of an offer](images/user/ug-26-price-plans-list.png)
+![Online offer plans](images/user/ug-26-price-plans-list.png)
 
 ![Paid price plan editor](images/user/ug-27-plan-editor.png)
 
@@ -683,7 +735,7 @@ Use the plan's actions menu to **Edit** or **Delete** it. Save the offer after c
 
 ### Price components and tiers
 
-Select **Add price component** inside an online paid plan. Enter a name, optional description, and non-negative
+Select **Add price component** inside an online offer plan. Enter a name, optional description, and non-negative
 **Base price**, then select the **Price type**:
 
 | Price type | Additional settings |
@@ -691,7 +743,7 @@ Select **Add price component** inside an online paid plan. Enter a name, optiona
 | One time | A single charge. |
 | Recurring | Select a Daily, Weekly, Monthly, or Yearly charging period. |
 | Recurring-prepaid | Select the period for the prepaid recurring charge. |
-| Usage | Select a validated **Usage specification** and one of its **Metric** values. |
+| Usage | Select a validated **Usage specification** and one of its **Metric** values. If none is available, use **Create metrics** to open the pay per use metrics in a new tab. |
 
 For a Flex plan, optionally link the component to a **Configuration option**. For an option with individual choices,
 select the **Value** to which the component applies. For a numeric range, define its price tiers.
@@ -721,32 +773,40 @@ then save the price plan.
 
 ### Procurement and external billing
 
-In **Procurement Mode**, choose how the service will be processed:
+In **Payment and service delivery**, choose how customers pay and how the service is activated:
 
 | Mode | Workflow |
 | --- | --- |
-| Manual | The provider manages payment and fulfillment manually. |
-| Payment Automatic - Procurement Manual | Payment uses the connected payment service; the provider handles fulfillment. |
-| Automatic | Payment and procurement use the automated service flow. |
+| Offline payment - manual activation | The provider manages payment and activates the service manually. |
+| Online payment - manual activation | Payment uses the connected payment service; the provider activates the service. |
+| Online payment - automatic activation | Payment and service activation use the automated flow. |
 
-To use a mode with automatic payment, first connect a payment gateway through your payment-provider account. The form
+To use online payment, first register with the payment gateway through your payment-provider account. The form
 provides **Check the payment gateway here** when the provider portal is available. You can also open **Profile** →
 **Payment dashboard**.
 
 If the offer uses an external billing service, select **Set external billing** and enter its **External billing engine URL**.
 Use the service endpoint supplied for that offer's billing integration.
 
-![Procurement modes](images/user/ug-30-procurement-modes.png)
+![Payment and activation modes](images/user/ug-30-procurement-modes.png)
 
-![Automatic procurement with an external billing engine](images/user/ug-30-procurement.png)
+![Online payment and automatic activation with an external billing engine](images/user/ug-30-procurement.png)
 
 ### Preview, drafts, and publication
 
 Use **Preview** in the offer editor to inspect **Product details** and **Card preview**. Check the product presentation,
 pricing information, categories, and compliance content before saving.
 
-On the final step, select **Create offer** or **Update offer**. Review the confirmation preview and select
-**Confirm & publish** or **Confirm & update**, as shown. Use **Back to edit** to make further changes.
+On the final step, select **Preview and finish**. The editor checks that every step is complete and opens the
+preview of the offer, with the final actions:
+
+- **Publish** stores the last changes and publishes the offer. It is available when the offer has a name, a product
+  specification, a category, and a payment and service delivery mode and, when the marketplace applies launch
+  validation, when the marketplace confirms that the offer meets the publication requirements. Otherwise the preview
+  explains why it cannot be published yet. If the publication fails, the offer is kept as a draft.
+- **Save as draft** stores the last changes and keeps the offer in **Draft** to publish it later.
+- **Save changes** replaces both actions when editing an offer that is already published.
+- **Back to edit** returns to the editor.
 
 Manage public availability from **Product offers**:
 
@@ -758,22 +818,36 @@ Manage public availability from **Product offers**:
 | Deleted | Review archived offers. |
 
 To publish a saved offer, open its row's actions menu and select **Publish**. A complete offer includes its product,
-category, and procurement details. Use **Edit** to finish an offer marked **Not completed**.
+category, and payment and service delivery details. Use **Edit** to finish an offer marked **Not completed**.
+
+When the marketplace applies launch validation, draft and retired offers that do not meet the publication requirements
+are marked **Not publishable**. Select **See why** to open **Why can't I publish?**, which lists the problems grouped
+by the offering, the product specification, its compliance verifiable credential, the seller organization, and the
+launch validation itself; for example, a missing category, a missing product image, an expired or incorrectly signed
+compliance credential, or a seller organization without a country. Fix the problems and use **Refresh** to check
+the offer again.
+
+![Draft offers marked Not publishable, with the See why action](images/user/ug-32-not-publishable.png)
+
+![Why can't I publish? dialog listing the problems of an offer](images/user/ug-32-launch-reasons.png)
 
 Use **Unpublish** to withdraw a published offer from sale. **Duplicate** creates a draft based on a published offer;
-review and edit it before publication. For draft or retired offers, use **Delete** and confirm the dialog to archive them.
+review and edit it before publication. Use **Delete** and confirm the dialog to remove an offer: a draft is deleted
+permanently together with its price plans, while a retired offer is archived in **Deleted**.
 
-When leaving a new offer with changes, choose **Continue editing**, **Discard changes**, or **Leave and save draft**.
-Saving a draft requires an offer name, selected product specification, and a catalogue where the catalogue selector is
-required. Return through **Draft** to finish the offer.
+When leaving the offer editor with unsaved changes, choose **Continue editing**, **Discard changes**, or
+**Leave and save draft**. Saving a draft requires an offer name, a selected product specification, and, for a new offer,
+a catalogue where the catalogue selector is required. Return through **Draft** to finish the offer.
 
 ![Offer preview, Product details tab](images/user/ug-31-preview-details.png)
 
 ![Offer preview, Card preview tab](images/user/ug-31-preview-card.png)
 
-![Confirm & publish dialog](images/user/ug-31-confirm-publish.png)
+![Final preview with the Save as draft and Publish actions](images/user/ug-31-confirm-publish.png)
 
 ![Product offers list with tabs and the actions menu of a published offer](images/user/ug-32-offers-actions.png)
+
+![Draft offers ready to be published](images/user/ug-32-offers-draft.png)
 
 ### Manage Received Orders
 
@@ -808,7 +882,7 @@ Quotes support services whose scope and price need to be agreed with the custome
 
 ### Request a tailored offer
 
-1. Open a tailored offer's detail page and select **Create quote**.
+1. Open a tailored offer's detail page and select **Request for a quote**.
 2. In **Request Quote**, review the product and provider.
 3. Enter **Message / Requirements**, with at least 10 characters, explaining the scope, configuration, quantities, or
    questions the provider should consider.
@@ -855,28 +929,27 @@ and offering accepted. Use the state explanation in **Details** to see the next 
 
 ### Create the agreed customer-specific offer
 
-As the provider, open the accepted quote's **Details** and select **Create Offer**. The marketplace opens the
-**Create product offer** workflow for the agreed product, with the steps **Party Info**, **Price Plans**,
-**Procurement Mode**, and **Summary**.
+As the provider, open the accepted quote's **Details** and select **Create Offer**. The marketplace opens
+**New customer-specific offer**, which uses the same editor as other offers. The general information, category, and
+terms are taken from the quoted offer, so the editor only contains the steps **Party info**, **Kind of offer**, and
+**Payment and service delivery**.
 
-1. In **Party Info**, select the customer organization the exclusive offer is for. Use the search box to find it.
-2. In **Price plans**, choose **Free** or **Online paid price** for the agreed offer. For online pricing, add a plan
-   with its name and description, and define its price components and any configuration profile.
-3. Select the **Procurement Mode** and any external billing connection.
-4. Review the summary, which identifies the customer for the exclusive offer.
-5. Select **Create product offer**.
+1. In **Party info**, select the customer organization the offer is exclusively created for. Use the search box to
+   find it. The offer will not be purchasable by other customers.
+2. In **Kind of offer**, the offer is an **Online offer**. Select **Add offer**, choose the Standard or Flex pricing
+   model, and define the agreed plan with its name, description, configuration profile or options, and
+   [price components](#price-components-and-tiers), including range-based tiers.
+3. In **Payment and service delivery**, select the payment and activation mode and any external billing connection.
+4. Select **Create offer**.
 
+Customer-specific offers are not published in the marketplace catalogue, so there is no preview or publication step.
 The customer can then acquire the agreed offer through the marketplace's order process.
-
-The customer-specific pricing editor uses drawers for the plan, its configuration profile, and its price components.
-Use **Add Tier Pricing** for range-based pricing, then save the plan before advancing to procurement. The pricing type
-is shared by the plans in this offer; choose it before adding plans.
 
 ![Create Offer action of an accepted quote](images/user/ug-36-create-offer-action.png)
 
-![Party Info step of the customer-specific offer](images/user/ug-36-party.png)
+![Party info step of the customer-specific offer](images/user/ug-36-party.png)
 
-![Summary of the exclusive offer for the customer](images/user/ug-36-summary.png)
+![Agreed online offer plan of the customer-specific offer](images/user/ug-36-price-plans.png)
 
 ## Tenders
 
