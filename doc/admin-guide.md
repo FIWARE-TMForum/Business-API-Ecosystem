@@ -393,6 +393,7 @@ Use **Administration → Features** to enable or disable the following marketpla
 | DSP | `dspEnabled` | Enables DSP-related dataspace contract and schema fields. |
 | Catalog management | `catalogManagementEnabled` | Enables seller catalog list, creation, and update screens in My Offerings. |
 | Launch validation | `launchValidationEnabled` | Enables launch-validation requests for offerings. |
+| Sovereignty assessment | `sovereigntyAssessmentEnabled` | Lets provider organizations upload their cloud sovereignty assessment and show its score on their public profile. See [Sovereignty assessment](user-guide.md#sovereignty-assessment). |
 | Tender dev actions | `tenderDevButtonsOpenCloseEnabled` | Enables the development controls for opening and closing tenders. |
 
 1. Open **Features** and review the current switches.

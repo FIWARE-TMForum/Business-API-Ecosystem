@@ -64,8 +64,8 @@ The following versions are generated automatically from the first entry in [`sta
 
 | Component | Stack key | Version |
 |---|---|---|
-| Web frontend | `front` | `4.0.0` |
-| Business Ecosystem Logic Proxy | `proxy` | `12.2.0` |
+| Web frontend | `front` | `4.1.0` |
+| Business Ecosystem Logic Proxy | `proxy` | `12.3.0` |
 | Business Ecosystem Charging Backend | `charging` | `12.0.0` |
 | TMForum APIs | `apis` | `2.2.1` |
 <!-- stack-versions:end -->

@@ -56,7 +56,8 @@ by the marketplace, or are synchronized with them.
 ## Organization profile
 
 With **Data space** enabled, the organization profile includes the connection to the organization's contract
-management service. Organization administrators edit it in **Profile → General** during an organization session:
+management service. Organization administrators edit it under **Company information** in **Profile → Company settings** during an
+organization session:
 
 | Field | Information to provide |
 | --- | --- |
@@ -64,7 +65,7 @@ management service. Organization administrators edit it in **Profile → General
 | Contract Management Client ID | Client ID that identifies the marketplace in the contract management service. |
 | Contract Management Scopes | Scopes requested for that client. Enter multiple scopes separated by commas, for example `external-marketplace, another-scope`. |
 
-Select **Update** to save the profile. Use the connection details supplied by the operator of your connector.
+Select **Save changes** to save the profile. Use the connection details supplied by the operator of your connector.
 
 ![Organization profile with the contract management address, client ID, and scopes](images/dataspace/ds-org-contract-management.png)
 
