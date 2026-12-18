@@ -49,6 +49,7 @@ The feature switches and their deployment defaults are:
 | DSP | `dspEnabled` | `BAE_LP_DSP_ENABLED` | `false` |
 | Catalog management | `catalogManagementEnabled` | `BAE_LP_CATALOG_MANAGEMENT_ENABLED` | `true` |
 | Launch validation | `launchValidationEnabled` | `BAE_LP_LAUNCH_VALIDATION_ENABLED` | `false` |
+| Sovereignty assessment | `sovereigntyAssessmentEnabled` | `BAE_LP_SOVEREIGNTY_ASSESSMENT_ENABLED` | `false` |
 | Tender dev actions | `tenderDevButtonsOpenCloseEnabled` | `BAE_LP_TENDER_DEV_BUTTON_ENABLED` | `false` |
 
 The values are `true` or `false`. A variable that is not set keeps the default of the table, or the value set in

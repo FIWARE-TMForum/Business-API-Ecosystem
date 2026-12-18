@@ -14,8 +14,9 @@ Marketplace administration is covered in the separate [Administrator Guide](admi
 
 | Task | Where to go |
 | --- | --- |
-| Update personal or organization information | User menu → **Profile** → **General**. |
-| Maintain billing details | **Profile** → **Billing addresses**. |
+| Update personal or organization information | User menu → **Profile** → **Profile settings** or **Company settings**. |
+| Maintain billing details | **Profile** → **Billing**. |
+| Share a sovereignty assessment | **Profile** → **Sovereignty Assessment**. |
 | Discover services | **Browse** → **Services**. |
 | Browse provider catalogues | **Browse** → **Providers catalogues**. |
 | Complete a purchase | Cart icon or user menu → **My shopping cart**. |
@@ -63,65 +64,95 @@ then reopen the user menu and select **Administration**. The [Administrator Guid
 
 ## Profile Configuration
 
-Open the user menu and select **Profile**. The **General** section displays the profile of the active person or organization.
-The profile workspace also provides **Billing addresses**, **Revenue sharing**, **Payment dashboard**, and **VC Issuer**.
+Open the user menu and select **Profile** to open the **Settings** page. The side menu lists the settings of the
+active session:
+
+| Entry | Content |
+| --- | --- |
+| **Profile settings** | Account and personal information, in a personal session. |
+| **Company settings** | Organization information, credentials, and contacts, in an organization session. |
+| **Billing** | Billing addresses used at checkout. |
+| **Revenue sharing** | Revenue-sharing information of the provider. |
+| **Payment dashboard** | Opens the payment provider's portal in a new tab. |
+| **Sovereignty Assessment** | EU Cloud Sovereignty Assessment results, in an organization session, when the feature is enabled. |
+
+On small screens, open the side menu with the **Profile** button next to the page title.
 
 ### Personal information
 
-In a personal session, **General** displays account information and an editable personal profile. The user ID, email,
-and access token come from the authenticated account.
+In a personal session, **Profile settings** shows two sections. **Account** displays the user ID, email, and access
+token of the authenticated account; they cannot be edited. **Personal information** holds the editable profile:
 
-Fill in **Name** and **Lastname**, which are required, and optionally provide:
-
-- Treatment, gender, marital status, and nationality.
+- **Name** and **Lastname**, which are required.
+- Treatment, gender, marital status, and nationality. Each choice list includes **I'd rather not say**.
 - Birth date, city of birth, and country of birth.
 
-Select **Update** to save the profile.
+Select **Save changes** to save the profile.
 
-![Personal profile with account information and editable fields](images/user/ug-03-personal-profile.png)
+![Profile settings with the account and personal information](images/user/ug-03-personal-profile.png)
 
-### Organization information and contacts
+### Company settings and contacts
 
-In an organization session, **General** displays the organization profile. Organization administrators can edit it.
+In an organization session, **Company settings** displays the organization profile. Organization administrators can
+edit it; other members see it in read-only mode. The header shows whether the organization is a **Provider** or a
+**Customer**.
 
-When the organization is missing information that it needs to operate on the platform, such as its country, email, or
-payment information, the marketplace shows a notice. Select **Open organization profile** in the notice to complete
-the missing data. Payment gateway settings are in the organization profile under **Payment dashboard**.
+**Company information** contains:
 
 | Field | Information to provide |
 | --- | --- |
-| Name | Organization name; required. |
-| Website | Organization website. |
+| Company legal name | Organization name; required. |
+| Organization identifier | Identifier of the organization in the identity provider, such as its VAT number; read-only. |
+| Company website | Organization website. |
 | Country | Select the organization's country; required. |
-| Description | Public organization description, with Markdown formatting and a preview. |
-| Organization logo | Upload a logo or enter its image URL. Use a square logo with a transparent background. |
+| Logo | Select **Upload** to choose an SVG or PNG image of up to 3 MB, **Replace** to change it, or **Remove logo**. Use a square logo, such as 160x160 px, with a transparent background. The logo is uploaded when the profile is saved. |
+| Description | Public organization description, shown on the provider page. Markdown formatting is rendered when the profile is displayed in read-only mode. |
 
-Where dataspace integration is enabled, the profile also includes **Contract Management Address**,
+Where dataspace integration is enabled, the section also includes **Contract Management Address**,
 **Contract Management Client ID**, and **Contract Management Scopes**. They connect the organization with the
 contract management service of its data space connector. Use the connection details supplied by the operator of your
 connector; enter multiple scopes separated by commas. See the [Data Space Integration Guide](dataspace-guide.md).
 
-The **Contact information** table contains the organization's public contacts. To add one:
+**Credentials Management** issues, manages, and revokes the organization's credentials. Select
+**Go to Credential Issuer** to open the credential issuer configured for the marketplace in a new tab. The button is
+disabled when no issuer is configured.
 
-1. Under **Add a new contact medium**, choose **Email**, **Postal Address**, or **Phone Number**.
-2. Enter a **Title** identifying the contact, such as “Sales” or “Technical support.”
-3. Supply the email address, postal address, or phone number. For a phone, select the country prefix.
-4. Select **Save** to add the contact to the table.
-5. Select **Update** to save the organization profile, including the contact changes.
+**Contact information** lists the organization's public contacts as cards. To add one:
 
-Use the row actions to edit or remove a contact, then save the profile with **Update**. Organization details and contacts
-are used on public provider pages and when preparing compliance requests.
+1. Select **Add new contact**.
+2. Enter a **Category type** identifying the contact, such as “Commercial” or “Technical”, up to 50 characters.
+3. Choose the **Medium type**: **Email**, **Phone Number**, or **Postal address**, and supply its details. For a phone,
+   select the country prefix.
+4. Select **Save contact** to add the card. **Cancel** discards it.
+5. Select **Save changes** at the bottom of the page to save the organization profile, including the contact changes.
 
-![Organization profile general information](images/user/ug-04-org-profile.png)
+Use the actions of a card to edit or delete a contact, then save the profile with **Save changes**. Organization details
+and contacts are used on public provider pages and when preparing compliance requests.
 
-![Organization contact information table and contact medium form](images/user/ug-04-org-contacts.png)
+Marketplace themes can adapt this form to their onboarding rules. With the DOME theme, for example:
+
+- The company legal name and the country cannot be changed once saved, and the website is required.
+- The postal address (city, state or province, postal code, and street) is part of **Company information** and is
+  required; it uses the organization's country.
+- **Contact information** offers email and phone contacts, and at least one email contact is required.
+- If the organization is missing information that it needs to operate on the platform, such as its country, email, or
+  payment information, the marketplace shows a notice. Select **Open organization profile** in the notice to complete
+  the missing data. Payment gateway settings are under **Payment dashboard**.
+
+![Company settings with the company information](images/user/ug-04-org-profile.png)
+
+![Organization contact cards and the new contact form](images/user/ug-04-org-contacts.png)
 
 ### Billing addresses
 
-Open **Profile** → **Billing addresses** to maintain the addresses used at checkout. Organization administrators maintain
+Open **Profile** → **Billing** to maintain the addresses used at checkout. Organization administrators maintain
 the addresses of their organization.
 
-To create an address, complete **Add billing address**:
+**My billing addresses** lists the saved addresses. The preferred one shows the **Preferred** tag; click another
+address to make it the preferred billing address. Use the edit action of an address to open **Edit billing address**,
+change the fields, and select **Update billing address**.
+
+To create an address, complete the form under the list:
 
 | Field | Required information |
 | --- | --- |
@@ -134,8 +165,7 @@ To create an address, complete **Add billing address**:
 | Email | Billing contact's email address. |
 | Phone number | Billing contact's number, with the country prefix selected separately. |
 
-You can also choose a **Phone Type**, such as Office or Mobile. Select **Add billing address** to save.
-To edit an existing entry, use its edit action, change the fields, and select **Update billing address**.
+You can also choose a **Phone Type**: Mobile, Landline, Office, Home, or Other. Select **Add billing address** to save.
 
 These addresses are also available in checkout and when submitting subscription changes.
 
@@ -143,15 +173,50 @@ These addresses are also available in checkout and when submitting subscription 
 
 ![Add billing address form](images/user/ug-05-billing-address-form.png)
 
-### Revenue sharing and external account services
+### Revenue sharing and payment dashboard
 
 Select **Profile** → **Revenue sharing** to view the provider's revenue-sharing information. The report presents the
 sections, values, and links supplied for the active account.
 
-**Payment dashboard** opens the connected payment provider's portal. Use it to manage the payment services associated
-with your account. **VC Issuer** opens the configured credential issuer for credential-related tasks.
+**Payment dashboard** opens the connected payment provider's portal in a new tab. Use it to manage the payment services
+associated with your account.
 
 ![Provider revenue sharing information](images/user/ug-06-revenue-sharing.png)
+
+(sovereignty-assessment)=
+### Sovereignty assessment
+
+When the marketplace administrator enables **Sovereignty assessment** (see
+[Features](admin-guide.md#admin-features)), provider organizations can share the results of the
+[EU Cloud Sovereignty Assessment](https://commission.europa.eu/document/09579818-64a6-4dd5-9577-446ab6219113_en)
+and show their score on their public provider page. The results are imported from the report generated by the EU
+assessment tool; the marketplace does not run the assessment and does not receive the results automatically.
+
+To import or update the results, as an organization administrator:
+
+1. Complete the assessment with the EU framework and download the TXT report. **Go to EU Framework** opens it.
+2. Open **Profile** → **Sovereignty Assessment** in the organization session.
+3. Select **Upload assessment**.
+4. In **Import assessment results**, drag the TXT report into the drop area or select **browse files**. The marketplace
+   reads the report and rejects files that are not TXT files or not EU Cloud Sovereignty assessment reports.
+5. Select **Import results**.
+
+The page then shows:
+
+- **Assessment score**: the **Sovereignty score**, as a percentage, and the **Overall SEAL** level.
+- **Breakdown by objective**: the score of each of the eight objectives: Strategic, Legal & Jurisdictional, Data & AI,
+  Operational, Supply Chain, Technology, and Security & Compliance Sovereignty, and Environmental Sustainability.
+
+**Show assessment on public profile** controls whether the score and SEAL level appear on the organization's public
+provider page. It is switched on for a first import, and the change is saved immediately. Importing a new report
+replaces the previous results and keeps this choice. Other members of the organization see the results in read-only
+mode.
+
+![Sovereignty Assessment page with the score and the breakdown by objective](images/user/ug-06-sovereignty.png)
+
+![Import assessment results dialog](images/user/ug-06-sovereignty-import.png)
+
+![Public provider page with the sovereignty score and SEAL level](images/user/ug-06-sovereignty-public.png)
 
 ## Customer
 
@@ -174,7 +239,9 @@ The selected values are reflected in the filter controls. Filters can support mu
 
 Open **Browse** → **Providers catalogues** to browse published catalogues. Use the search box to find a catalogue,
 choose grid or list view, and open a catalogue card. Its page shows the provider's description, country, support contacts,
-and the catalogue's services. Use **Browse services**, the category selector, and the service filters to explore its offers.
+and the catalogue's services. When the provider shares its sovereignty assessment, the page also shows its
+**Sovereignty score** and **Overall SEAL** level; see [Sovereignty assessment](#sovereignty-assessment). Use
+**Browse services**, the category selector, and the service filters to explore its offers.
 
 ![Service search results with category selector and grid/list controls](images/user/ug-07-search.png)
 
