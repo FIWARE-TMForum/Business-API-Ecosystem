@@ -233,7 +233,8 @@ On the results page:
    the marketplace; examples include delivery model, compliance level, sector, and procurement type.
 4. Narrow the category selection using the **Filters** sidebar or **Categories** panel.
 5. Use **Clear all** to reset filters, and the grid/list controls to change the presentation.
-6. Select **Load more** to display further results, then open an offer to review it.
+6. Use the page controls below the results to move between pages, then open an offer to review it. When the total
+   number of results is not available, the page shows **Load more** instead.
 
 The selected values are reflected in the filter controls. Filters can support multiple values, depending on their setup.
 
@@ -604,7 +605,8 @@ Use the product specification's **Compliance profile** step to provide evidence 
 1. Select **Self attestation** to download the template.
 2. Complete the document and upload it under **Upload self attestation**.
 3. Add supporting compliance documents under **Additional attachments**, and wait for uploads to finish.
-4. Select **Request validation**. It is available in the **Compliance profile** step, both while creating the
+4. Select **Request validation**. Until a validation has been requested, the step shows a warning that compliance
+   validation is required before the product can be published. **Request validation** is available in the **Compliance profile** step, both while creating the
    specification and when editing it, once a self-attestation has been uploaded. The marketplace saves the current
    data before opening the request.
 5. Review the evidence that will be submitted and the organization information.
@@ -703,8 +705,8 @@ specification and metric in the offer's usage price component.
 Open **My Offerings** → **Product offers** and select **New product offer**. First prepare a validated product
 specification, which you will select in the offer.
 
-The offer editor uses **General Info**, **Category**, **Terms & Conditions**, **Kind of offer**, and
-**Payment and service delivery**. For DSP-enabled products, it also includes **Contract definition**. Use
+The offer editor uses **General Info**, **Category**, **Terms & Conditions**, **Selling model**, and
+**Integration model**. For DSP-enabled products, it also includes **Contract definition**. Use
 **Save and continue** and **Previous step** to move between steps. The step indicators show progress and required
 information to complete.
 
@@ -734,8 +736,8 @@ In **Terms & Conditions**, write or paste the terms using the Markdown editor. Y
 with **Browse files**. The selector accepts PDF and Word documents and displays a 5 MB limit. Review the listed files
 and remove any that should not be included.
 
-Continue with the [kind of offer and its price plans](#price-plans) and the
-[payment and service delivery settings](#procurement-and-external-billing).
+Continue with the [selling model and its price plans](#price-plans) and the
+[integration model](#procurement-and-external-billing).
 
 ![Offer General Info](images/user/ug-25-offer-general.png)
 
@@ -745,23 +747,24 @@ Continue with the [kind of offer and its price plans](#price-plans) and the
 
 ### Price plans
 
-In the offer's **Kind of offer** step, choose how customers can buy the offer:
+In the offer's **Selling model** step, choose how customers can buy the offer:
 
-| Kind of offer | Customer workflow |
+| Selling model | Customer workflow |
 | --- | --- |
-| Quoted offer | Customers request a quote based on their requirements and negotiate a proposal with the provider. |
-| Online offer | Customers select a priced plan, configure the offer, and purchase it directly online. |
+| Request for quote | Customers request a quote based on their requirements and negotiate a proposal with the provider. Public prices are not needed. |
+| Online procurement | Customers select a priced plan, configure the offer, and purchase it directly online. |
 
-Each entry added in this step is a price plan of the offer, shown in the form as an *offer*. All the entries of an offer
-are of the same kind: to switch to the other kind, first delete the entries already added.
+In both cases you describe one or more price plans. All the price plans of an offer use the same selling model: to
+switch to the other model, first delete the price plans already added.
 
-Offers saved with free pricing in earlier versions keep it when edited; new offers are either quoted or online.
+Offers saved with free pricing in earlier versions keep it when edited. To offer a free plan, use the **Free Plan**
+switch of an online procurement price plan.
 
-For a **Quoted offer**, select **Add offer**, enter a required name and an optional description, and select
-**Save offer**. Add at least one entry. The description can contain up to 300 characters and should explain the
+For **Request for quote**, select **Add price plan**, enter a required name and an optional description, and select
+**Save price plan**. Add at least one price plan. The description can contain up to 300 characters and should explain the
 scope of the tailored service.
 
-For an **Online offer**, select **Add offer** and choose its pricing model:
+For **Online procurement**, select **Add price plan** and choose its pricing model:
 
 - **Standard plan**: a plan with a predefined configuration profile. Choose the values included in this plan from the
   product specification's configuration options.
@@ -771,15 +774,20 @@ For an **Online offer**, select **Add offer** and choose its pricing model:
 Standard plans are available for product specifications with configuration options. A Flex plan can also contain
 charges that apply independently of a particular option.
 
-For an online offer plan:
+For an online procurement price plan:
 
 1. Enter a required **Name** and **Description**. The name can contain up to 100 characters and the description up to 300.
 2. Review **Relevant Configuration Options**. Use **Choose Options** to control which options and values are available
    in the plan. For a range, set its available lower and upper bounds within the specification's range.
 3. For a Standard plan, use **Set configuration profile** to choose the included value for each option and save the profile.
 4. Select the plan's **Currency**: EURO, US DOLLAR, or POUND. All its price components use that currency.
-5. Add at least one [price component](#price-components-and-tiers).
-6. Select **Save offer** to return to the list.
+5. Add at least one [price component](#price-components-and-tiers), or turn on **Free Plan**.
+6. Select **Save price plan** to return to the list.
+
+**Free Plan** makes the plan cost €0: the marketplace stores it as a single one-time charge of 0 EUR, and the price
+component controls are disabled while it is on. To add price components again, turn **Free Plan** off. The switch can
+only be turned on when the plan has no price components, so remove them first. In the price plan list, the **Online
+payment** column shows *Free Plan* for these plans.
 
 A predefined configuration profile and per-plan option restrictions are alternative ways to define the configuration.
 Use the profile controls for a predefined configuration, or **Choose Options** to restrict the customer's choices.
@@ -788,11 +796,11 @@ Values already used by a price component remain available to that component.
 Use the plan's actions menu to **Edit** or **Delete** it. The plans are stored with the offer on the next
 **Save and continue**.
 
-![Kind of offer step with the quoted and online options](images/user/ug-26-price-plans-step.png)
+![Selling model step with the request for quote and online procurement options](images/user/ug-26-price-plans-step.png)
 
 ![Standard or Flex pricing model selection](images/user/ug-26-plan-type.png)
 
-![Online offer plans](images/user/ug-26-price-plans-list.png)
+![Online procurement price plans](images/user/ug-26-price-plans-list.png)
 
 ![Paid price plan editor](images/user/ug-27-plan-editor.png)
 
@@ -802,8 +810,9 @@ Use the plan's actions menu to **Edit** or **Delete** it. The plans are stored w
 
 ### Price components and tiers
 
-Select **Add price component** inside an online offer plan. Enter a name, optional description, and non-negative
-**Base price**, then select the **Price type**:
+Select **Add price component** inside an online procurement price plan. Enter a name, optional description, and a
+**Base price** of at least 0.01, then select the **Price type**. For a plan that costs nothing, use **Free Plan**
+instead of a zero-priced component.
 
 | Price type | Additional settings |
 | --- | --- |
@@ -840,24 +849,26 @@ then save the price plan.
 
 ### Procurement and external billing
 
-In **Payment and service delivery**, choose how customers pay and how the service is activated:
+In **Integration model**, choose the **Level of integration** of your payment and delivery systems:
 
-| Mode | Workflow |
+| Level of integration | Workflow |
 | --- | --- |
-| Offline payment - manual activation | The provider manages payment and activates the service manually. |
-| Online payment - manual activation | Payment uses the connected payment service; the provider activates the service. |
-| Online payment - automatic activation | Payment and service activation use the automated flow. |
+| Fully manual - Offline payment and manual service delivery (notification only) | The provider manages payment and delivers the service manually after being notified. |
+| Hybrid approach - Online payments but manual service delivery (notification only) | Payment uses the connected payment service; the provider is notified and delivers the service. |
+| Fully integrated - Online payments and service delivery automation (through API) | Payment and service delivery use the automated flow through the provider's API. |
 
 To use online payment, first register with the payment gateway through your payment-provider account. The form
 provides **Check the payment gateway here** when the provider portal is available. You can also open **Profile** →
 **Payment dashboard**.
 
-If the offer uses an external billing service, select **Set external billing** and enter its **External billing engine URL**.
-Use the service endpoint supplied for that offer's billing integration.
+Under **Billing engine selection**, the marketplace calculates the billing value internally from the price model by
+default. If you have an external billing engine available as a REST API, select **I have a billing calculation
+endpoint** and enter its **External billing engine URL**. Use the service endpoint supplied for that offer's billing
+integration.
 
-![Payment and activation modes](images/user/ug-30-procurement-modes.png)
+![Levels of integration](images/user/ug-30-procurement-modes.png)
 
-![Online payment and automatic activation with an external billing engine](images/user/ug-30-procurement.png)
+![Fully integrated level with an external billing engine](images/user/ug-30-procurement.png)
 
 ### Preview, drafts, and publication
 
@@ -998,15 +1009,15 @@ and offering accepted. Use the state explanation in **Details** to see the next 
 
 As the provider, open the accepted quote's **Details** and select **Create Offer**. The marketplace opens
 **New customer-specific offer**, which uses the same editor as other offers. The general information, category, and
-terms are taken from the quoted offer, so the editor only contains the steps **Party info**, **Kind of offer**, and
-**Payment and service delivery**.
+terms are taken from the quoted offer, so the editor only contains the steps **Party info**, **Selling model**, and
+**Integration model**.
 
 1. In **Party info**, select the customer organization the offer is exclusively created for. Use the search box to
    find it. The offer will not be purchasable by other customers.
-2. In **Kind of offer**, the offer is an **Online offer**. Select **Add offer**, choose the Standard or Flex pricing
-   model, and define the agreed plan with its name, description, configuration profile or options, and
+2. In **Selling model**, the offer uses **Online procurement**. Select **Add price plan**, choose the Standard or Flex
+   pricing model, and define the agreed plan with its name, description, configuration profile or options, and
    [price components](#price-components-and-tiers), including range-based tiers.
-3. In **Payment and service delivery**, select the payment and activation mode and any external billing connection.
+3. In **Integration model**, select the level of integration and any external billing connection.
 4. Select **Create offer**.
 
 Customer-specific offers are not published in the marketplace catalogue, so there is no preview or publication step.
@@ -1016,7 +1027,7 @@ The customer can then acquire the agreed offer through the marketplace's order p
 
 ![Party info step of the customer-specific offer](images/user/ug-36-party.png)
 
-![Agreed online offer plan of the customer-specific offer](images/user/ug-36-price-plans.png)
+![Agreed online procurement price plan of the customer-specific offer](images/user/ug-36-price-plans.png)
 
 ## Tenders
 

@@ -235,7 +235,7 @@ Once a specification has an `externalId`, the form treats it as DSP compatible w
 ## Product offerings
 
 With **DSP** enabled, offerings based on a DSP-compatible product specification include a **Contract definition**
-step between **Terms & Conditions** and **Kind of offer**. Select **DSP contract definition** to attach the policies
+step between **Terms & Conditions** and **Selling model**. Select **DSP contract definition** to attach the policies
 that the connector applies to the offering:
 
 | Field | Purpose |
@@ -294,7 +294,7 @@ definition is stored as a product offering term, and the offering receives an `e
 ]
 ```
 
-The rest of the offering, including its kind of offer, price plans, and payment and service delivery mode, is configured as for any other offering.
+The rest of the offering, including its selling model, price plans, and integration model, is configured as for any other offering.
 
 ## Acquiring and using a data service
 
