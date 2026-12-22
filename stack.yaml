@@ -1,7 +1,7 @@
 stacks:
-  - id: 2026.12.15
-    description: "Support for sovereignty assessment and new profile GUI"
-    front: 4.1.0
-    proxy: 12.3.0
-    charging: 12.0.0
+  - id: 2026.12.22
+    description: "UX improvements and support for free plans"
+    front: 4.2.0
+    proxy: 12.4.0
+    charging: 12.1.0
     apis: 2.2.1

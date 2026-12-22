@@ -10,14 +10,14 @@ settings managed through the web interface in the [Administrator Guide](admin-gu
 (component-versions)=
 ## Component versions
 
-This guide and the reference deployment files use the versions of the release `2026.12.15`, generated from the
+This guide and the reference deployment files use the versions of the release `2026.12.22`, generated from the
 project's [stack definition](https://github.com/FIWARE-TMForum/Business-API-Ecosystem/blob/master/stack.yaml):
 
 | Component | Version | Image |
 | --- | --- | --- |
-| Logic Proxy | 12.3.0 | `fiware/biz-ecosystem-logic-proxy:12.3.0` |
-| BAE Frontend | 4.1.0 | Included in the Logic Proxy image |
-| Charging Backend | 12.0.0 | `fiware/biz-ecosystem-charging-backend:12.0.0` |
+| Logic Proxy | 12.4.0 | `fiware/biz-ecosystem-logic-proxy:12.4.0` |
+| BAE Frontend | 4.2.0 | Included in the Logic Proxy image |
+| Charging Backend | 12.1.0 | `fiware/biz-ecosystem-charging-backend:12.1.0` |
 | TM Forum APIs | 2.2.1 | `quay.io/fiware/tmforum-all-in-one:2.2.1` |
 <!-- stack-versions:end -->
 
@@ -264,7 +264,7 @@ tmForum:
 bizEcosystemLogicProxy:
   statefulset:
     image:
-      tag: "12.3.0" # stack: proxy
+      tag: "12.4.0" # stack: proxy
   nodeEnvironment: production
   collectStaticCommand: "False"
   db: {host: mongodb, port: 27017, user: bae, password: <db-password>, database: belp_db}
@@ -279,7 +279,7 @@ bizEcosystemLogicProxy:
 bizEcosystemChargingBackend:
   deployment:
     image:
-      tag: "12.0.0" # stack: charging
+      tag: "12.1.0" # stack: charging
   db: {host: mongodb, port: 27017, user: bae, password: <db-password>, database: charging_db}
   payment:
     method: "None"

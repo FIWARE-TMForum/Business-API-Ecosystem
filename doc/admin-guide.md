@@ -172,7 +172,7 @@ Providers can view their revenue-sharing information through **Profile → Reven
 (admin-email)=
 ## Email
 
-Use **Administration → Email** to configure the SMTP connection for outgoing messages and the recipients of requests submitted through **Contact us**.
+Use **Administration → Email** to configure the SMTP connection for outgoing messages, the recipients of requests submitted through **Contact us**, and the recipient of compliance notifications.
 
 | Field | Value to provide |
 | --- | --- |
@@ -185,6 +185,7 @@ Use **Administration → Email** to configure the SMTP connection for outgoing m
 | Technical support destination email | Recipient for technical support requests. Optional. |
 | Onboarding support destination email | Recipient for onboarding requests. Optional. |
 | Legal support destination email | Recipient for legal support requests. Optional. |
+| Compliance notifications destination email | Recipient of the notification sent when a provider requests the compliance validation of a product specification. It is not offered in **Contact us**. Optional; without it, the compliance team is not notified. |
 
 ![Email page with the SMTP settings, a stored password, the contact destinations, and the Test saved configuration and Save buttons](images/admin/admin-email.png)
 
